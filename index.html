@@ -35,7 +35,31 @@ input[type=search]{width:100%;padding:10px 12px;border:0;border-radius:10px;font
 #err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;background:#f4f6f8;z-index:20;line-height:1.7;font-size:14px}
 #err input{padding:9px 12px;border:1px solid var(--line);border-radius:8px;width:280px;max-width:90%}
 #err button{padding:9px 16px;border:0;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer}
-@media(max-width:760px){.detail{width:auto;right:12px;top:auto;bottom:12px;max-height:55%;overflow:auto}.legend{display:none}.wrap{grid-template-columns:1fr;grid-template-rows:minmax(0,55%) minmax(0,45%)}.side{order:2;border-right:0;border-top:1px solid var(--line)}.mapbox{order:1}}
+#sheet{display:contents}#grab{display:none}
+@media(max-width:760px){
+header{display:none}
+body{display:block}
+.wrap{display:block;position:fixed;inset:0}
+.mapbox{position:absolute;inset:0}
+.side{display:contents}
+.tools{position:fixed;top:0;left:0;right:0;z-index:30;border:0;padding:10px 12px 0;gap:8px;pointer-events:none;background:linear-gradient(#fff9,#fff0)}
+.tools>*{pointer-events:auto}
+.tools input[type=search]{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);border-radius:12px;padding:13px 14px;font-size:15px}
+.tools .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px;max-height:none}
+.tools .chips::-webkit-scrollbar{display:none}
+.tools .chip{flex:none;background:#fff;color:var(--ink);box-shadow:0 1px 6px rgba(0,0,0,.18);padding:8px 13px;font-size:13px}
+.tools .chip.on{background:var(--accent);color:#fff}
+#regions{max-height:none}
+.warn{display:none}
+#sheet{display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:0;height:88dvh;z-index:25;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.18);transition:transform .22s ease;will-change:transform}
+#sheet.drag{transition:none}
+#grab{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 10px;touch-action:none;cursor:grab;font-size:13px;font-weight:600}
+#grab i{width:38px;height:4px;border-radius:3px;background:#d1d6db}
+#sheet .list{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+.detail{position:fixed;z-index:40;left:10px;right:10px;top:auto;bottom:84px;width:auto;max-height:46dvh;overflow:auto}
+.legend{display:none}
+.gm-bar,.item{padding-right:12px}
+}
 </style></head><body>
 <header><h1>연타니 맛집 지도</h1><small id="count"></small><small>카카오지도 · 출처: 인스타그램 @tanizz._.zz</small></header>
 <div class="wrap">
@@ -43,7 +67,7 @@ input[type=search]{width:100%;padding:10px 12px;border:0;border-radius:10px;font
 <input type="search" id="q" placeholder="가게·지역 검색">
 <div class="chips" id="cats"></div><div class="chips" id="regions"></div>
 <div class="chips"><button class="chip" id="favOnly">★ 즐겨찾기만</button><button class="chip" id="reset">전국 보기</button></div>
-</div><div class="list" id="list"></div>
+</div><div id="sheet"><div id="grab"><i></i><span id="gcount"></span></div><div class="list" id="list"></div></div>
 <div class="warn">진한 점은 카카오에서 확인한 정확한 위치, 반투명 점은 대략 위치예요. 지도를 열면 카카오 장소검색으로 대략 위치를 자동 보정해요.</div></aside>
 <section class="mapbox"><div id="map"></div><div class="legend" id="legend"></div><div class="detail" id="detail"></div>
 <div id="err"><div><b>카카오 JavaScript 키가 필요해요</b><br>카카오 개발자센터 → 내 애플리케이션 → 앱 키의 JavaScript 키를 붙여넣고,<br>플랫폼 → Web에 이 페이지 주소(도메인)를 등록하세요.<br><br><input id="key" placeholder="JavaScript 키"> <button id="keyb">적용</button><div id="errmsg" style="color:#c92a2a;margin-top:10px"></div></div></div></section>
@@ -323,7 +347,7 @@ function draw(){
  ms.forEach(o=>o.setMap(map));
 }
 function pick(i,pan){sel=i;const p=places[i];if(pan&&map){map.setLevel(4);map.panTo(new kakao.maps.LatLng(p.lat,p.lng))}draw();list();detail();const e=document.querySelector(`.item[data-i="${i}"]`);if(e)e.scrollIntoView({block:"nearest"})}
-function fit(){if(!map)return;const v=vis();if(!v.length)return;const b=new kakao.maps.LatLngBounds();v.forEach(p=>b.extend(new kakao.maps.LatLng(p.lat,p.lng)));map.setBounds(b,60,60,60,380)}
+function fit(){if(!map)return;const v=vis();if(!v.length)return;const b=new kakao.maps.LatLngBounds();v.forEach(p=>b.extend(new kakao.maps.LatLng(p.lat,p.lng)));map.setBounds(b,isM()?130:60,60,isM()?120:60,isM()?60:380)}
 function refresh(f){chips();list();draw();if(f)fit()}
 document.addEventListener("click",e=>{const t=e.target;
  if(t.dataset.app!==undefined&&/iPhone|iPad|Android/i.test(navigator.userAgent)){const p=places[t.dataset.app];e.preventDefault();
@@ -356,6 +380,21 @@ function start(key){
 function fail(m){$("err").style.display="flex";$("errmsg").textContent="⚠ 오류: "+m+" (현재 주소: "+location.origin+")"}
 $("keyb").onclick=()=>{const k=$("key").value.trim();if(k){try{localStorage.setItem("kkey",k)}catch(e){}start(k)}};
 window.onerror=(m)=>{if(!map)fail(String(m))};
+
+// ===== 모바일 바텀시트 =====
+const mq=window.matchMedia("(max-width:760px)"),sheet=$("sheet"),grab=$("grab");let shv=72;
+function isM(){return mq.matches}
+function snaps(){const H=sheet.offsetHeight;return [72,Math.round(H*.52),H-8]}
+function setVis(v,anim){shv=v;sheet.classList.toggle("drag",!anim);sheet.style.transform=isM()?`translateY(${sheet.offsetHeight-v}px)`:""}
+function snap(){const a=snaps();setVis(a.reduce((p,c)=>Math.abs(c-shv)<Math.abs(p-shv)?c:p),true)}
+let dy=null;
+grab.addEventListener("pointerdown",e=>{dy=[e.clientY,shv,e.clientY];grab.setPointerCapture(e.pointerId)});
+grab.addEventListener("pointermove",e=>{if(!dy)return;const H=sheet.offsetHeight;setVis(Math.max(72,Math.min(H-8,dy[1]+dy[0]-e.clientY)),false);dy[2]=e.clientY});
+grab.addEventListener("pointerup",e=>{if(!dy)return;const moved=Math.abs(dy[0]-dy[2]);dy=null;if(moved<6){const a=snaps();setVis(shv<a[1]-5?a[1]:(shv<a[2]-5?a[2]:a[0]),true)}else snap()});
+const _list=list;list=function(){_list();$("gcount").textContent=vis().length+"곳"};
+const _pick=pick;pick=function(i,pan){_pick(i,pan);if(isM())setVis(72,true)};
+mq.addEventListener("change",()=>setVis(72,true));window.addEventListener("resize",()=>{if(isM())setVis(shv,true)});
+setTimeout(()=>setVis(72,true),0);
 chips();list();
 const kk=(KAKAO_KEY!="YOUR_JAVASCRIPT_KEY"&&KAKAO_KEY)||new URLSearchParams(location.search).get("key")||localStorage.getItem("kkey");
 if(kk)start(kk);else $("err").style.display="flex";
