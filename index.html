@@ -458,16 +458,18 @@ function draw(){
  ms.forEach(o=>o.setMap(map));
 }
 function pick(i,pan){sel=i;const p=places[i];if(pan&&map){map.setLevel(4);map.panTo(new kakao.maps.LatLng(p.lat,p.lng))}draw();list();detail();const e=document.querySelector(`.item[data-i="${i}"]`);if(e)e.scrollIntoView({block:"nearest"})}
-function fit(){if(!map)return;const v=vis();if(!v.length)return;const b=new kakao.maps.LatLngBounds();v.forEach(p=>b.extend(new kakao.maps.LatLng(p.lat,p.lng)));map.setBounds(b,isM()?130:60,60,isM()?120:60,isM()?60:380)}
+function anyFilter(){return infOn.size<Object.keys(INF).length||foodOn.size||sidoOn.size||sgOn.size||favOnly||q}
+function homeView(){map.setLevel(8);map.setCenter(new kakao.maps.LatLng(37.56,127.0))}
+function fit(force){if(!map)return;if(!force&&!anyFilter()){homeView();return}const v=vis();if(!v.length)return;if(v.length==1){map.setLevel(4);map.setCenter(new kakao.maps.LatLng(v[0].lat,v[0].lng));return}const b=new kakao.maps.LatLngBounds();v.forEach(p=>b.extend(new kakao.maps.LatLng(p.lat,p.lng)));map.setBounds(b,isM()?130:60,60,isM()?120:60,isM()?60:380)}
 function refresh(f){chips();list();draw();if(f)fit()}
 document.addEventListener("click",e=>{
  if(ddOpen&&!e.target.closest("#dd,[data-pill]")){ddOpen=null;pills()}
  if($("more").classList.contains("open")&&!e.target.closest("#more,[data-bar=more]")){$("more").classList.remove("open");updBar()}
  const t=e.target.closest("[data-f],[data-x],[data-tab],[data-s],[data-pill],[data-bar],[data-more],.item");if(!t)return;const d=t.dataset;
  if(d.pill){ddOpen=ddOpen==d.pill?null:d.pill;setVis(0,true);pills();return}
- if(d.more){$("more").classList.remove("open");if(d.more=="fit")fit();else if(d.more=="memo"){showTab("memo");setVis(snaps()[1],true)}else if(d.more=="maptype")toggleMapType();updBar();return}
+ if(d.more){$("more").classList.remove("open");if(d.more=="fit")fit(true);else if(d.more=="memo"){showTab("memo");setVis(snaps()[1],true)}else if(d.more=="maptype")toggleMapType();updBar();return}
  if(d.bar){const b=d.bar,half=snaps()[1],lp=$("pane-list").classList.contains("on"),fp=$("pane-filter").classList.contains("on");ddOpen=null;
-  if(b=="map"){setVis(0,true);$("more").classList.remove("open");sel=null;draw();list();detail();fit()}
+  if(b=="map"){setVis(0,true);$("more").classList.remove("open");sel=null;draw();list();detail();map&&map.relayout();fit()}
   else if(b=="list"){showTab("list");setVis(shv>0&&lp?0:half,true)}
   else if(b=="filter"){showTab("filter");setVis(shv>0&&fp?0:half,true)}
   else if(b=="fav"){showTab("fav");setVis(shv>0&&$("pane-fav").classList.contains("on")?0:half,true)}
