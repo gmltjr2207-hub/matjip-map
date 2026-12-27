@@ -38,7 +38,7 @@ input[type=search]{width:100%;padding:10px 12px;border:0;border-radius:10px;font
 #err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;background:#f4f6f8;z-index:20;line-height:1.7;font-size:14px}
 #err input{padding:9px 12px;border:1px solid var(--line);border-radius:8px;width:280px;max-width:90%}
 #err button{padding:9px 16px;border:0;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer}
-#sheet{display:flex;flex-direction:column;flex:1;min-height:0}#grab{display:none}#fbtn,#pills,#dd,#more,#fabs,#locBtn,#bar,#toast,.si,#qclr{display:none}.sbox{position:relative;flex:1;min-width:0}.sbox input{width:100%}
+#sheet{display:flex;flex-direction:column;flex:1;min-height:0}#grab{display:none}#fbtn,#pills,#dd,#more,#fabs,#locBtn,#bar,#toast,.si,#qclr,#mic{display:none}.sbox{position:relative;flex:1;min-width:0}.sbox input{width:100%}
 .srow{display:flex;gap:8px}#active:empty{display:none}
 #tabs{display:flex;border-bottom:1px solid var(--line);flex:none}.tab{flex:1;border:0;background:none;padding:12px 2px;font:600 14px inherit;color:var(--mute);cursor:pointer;border-bottom:2px solid transparent}.tab.on{color:var(--ink);border-color:var(--accent)}
 .pane{display:none;flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}.pane.on{display:block}
@@ -70,6 +70,48 @@ header{display:none}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(170px + env(safe-area-inset-bottom));z-index:50;background:rgba(25,31,40,.9);color:#fff;font-size:13px;padding:10px 16px;border-radius:999px}#toast.show{display:block!important}
 #sheet .pane{padding-bottom:100px}
 
+:root{--glass:rgba(255,255,255,.62);--gb:1px solid rgba(255,255,255,.7);--gsh:0 6px 22px rgba(20,30,50,.14),0 1px 3px rgba(20,30,50,.08)}
+.tools{padding:calc(8px + env(safe-area-inset-top)) 16px 0;background:none}
+.srow{gap:10px}
+.tools .sbox input[type=search]{height:46px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:var(--gb);box-shadow:var(--gsh);padding:0 78px 0 46px;font-size:16px;color:var(--ink)}
+.tools .sbox input[type=search]::placeholder{color:#8b95a1}
+.si{left:15px;color:#191f28}.si svg{width:23px;height:23px}
+#mic{display:flex;position:absolute;right:12px;top:50%;transform:translateY(-50%);width:34px;height:34px;align-items:center;justify-content:center;border:0;background:none;color:#191f28;cursor:pointer}.sbox.has #mic{display:none}
+#qclr{right:9px;background:rgba(120,130,145,.25)}
+#fbtn{width:46px;height:46px;border-radius:15px;background:linear-gradient(160deg,rgba(66,148,255,.96),rgba(27,100,218,.96));border:1px solid rgba(255,255,255,.35);box-shadow:0 6px 18px rgba(27,100,218,.4)}
+#pills{gap:9px;padding:9px 1px 8px}
+.pill{height:36px;padding:0 15px 0 12px;gap:6px;font:600 14px inherit;color:#191f28;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:var(--gb);box-shadow:var(--gsh)}
+.pill .pi{display:flex}.pill.on{background:rgba(49,130,246,.9);color:#fff;border-color:rgba(255,255,255,.35)}.pill.on .pi{filter:brightness(0) invert(1)}
+.pill.rst{padding:0 14px;color:#f04452}
+.fab{width:42px;height:42px;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:var(--gb);box-shadow:var(--gsh);color:#2c6fe0}
+#fabs{right:14px;top:calc(138px + env(safe-area-inset-top))}
+#locBtn{right:14px;bottom:calc(88px + env(safe-area-inset-bottom))}
+#bar{width:min(70vw,330px);min-width:272px;height:54px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);border:var(--gb);box-shadow:var(--gsh);bottom:calc(12px + env(safe-area-inset-bottom))}
+#bar button{color:#2b3340}#bar button svg{width:27px;height:27px}
+#dd,#more{background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:var(--gb)}
+#dd{top:calc(128px + env(safe-area-inset-top));left:16px;right:16px}
+#more{bottom:calc(80px + env(safe-area-inset-bottom))}
+#sheet{background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
+.detail{bottom:84px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+/* 스크린샷 실측(1170px=390pt, pt=px): 검색창 44, 좌우 16, 파란 버튼 44, 간격 8, 칩 36, 칩 간격 6, 동그란 버튼 40, 하단바 51 x 폭 64% */
+.tools{padding:calc(10px + env(safe-area-inset-top)) 16px 0}
+.srow{gap:8px}
+.tools .sbox input[type=search]{height:44px;padding:0 74px 0 44px}
+.si{left:14px}.si svg{width:22px;height:22px}
+#fbtn{width:44px;height:44px;border-radius:14px}#fbtn svg{width:24px;height:24px}
+#pills{gap:6px;padding:8px 0 6px;margin-top:0}
+.pill{height:36px;padding:0 14px 0 11px;font-size:14px;gap:5px}.pill .pi svg{width:17px;height:17px}
+.fab{width:40px;height:40px}.fab svg{width:22px;height:22px}
+#fabs{right:16px;top:calc(110px + env(safe-area-inset-top));gap:9px}
+#bar{width:64vw;min-width:252px;max-width:300px;height:51px;bottom:max(18px,env(safe-area-inset-bottom))}
+#bar button svg{width:24px;height:24px}
+#locBtn{right:16px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 67px)}
+#more{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 61px);width:min(78vw,320px)}
+#more button{padding:12px 14px;font-size:14px}
+#dd{top:calc(106px + env(safe-area-inset-top));left:16px;right:16px;max-height:44dvh}
+.detail{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 61px)}
+#sheet{height:74dvh}#sheet .pane{padding-bottom:84px}
+
 body{display:block}
 .wrap{display:block;position:fixed;inset:0}
 .mapbox{position:absolute;inset:0}
@@ -94,13 +136,13 @@ body{display:block}
 </style></head><body>
 <header><h1>맛집 지도</h1><small id="count"></small><small>카카오지도 · 인플루언서: 연타니(인스타), 성시경(유튜브 먹을텐데)</small></header>
 <div class="wrap">
-<aside class="side"><div class="tools"><div class="srow"><div class="sbox"><span class="si"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><input type="search" id="q" placeholder="가게·지역 검색"><button id="qclr" type="button" aria-label="지우기">✕</button></div><button id="fbtn" type="button" data-bar="filter" aria-label="필터"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div><div id="pills"></div><div class="chips" id="active"></div></div>
+<aside class="side"><div class="tools"><div class="srow"><div class="sbox"><span class="si"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" ><circle cx="10.5" cy="10.5" r="6.3"/><path d="m15.2 15.2 4.6 4.6"/></svg></span><input type="search" id="q" placeholder="가게·지역 검색"><button id="mic" type="button" aria-label="음성 검색"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.8 11.2a6.2 6.2 0 0 0 12.4 0M12 17.5V21"/></svg></button><button id="qclr" type="button" aria-label="지우기">✕</button></div><button id="fbtn" type="button" data-bar="filter" aria-label="필터"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 7.5h9.5M17.5 7.5H20M4 16.5h2.5M10.5 16.5H20"/><circle cx="15.5" cy="7.5" r="2.2"/><circle cx="8.5" cy="16.5" r="2.2"/></svg></button></div><div id="pills"></div><div class="chips" id="active"></div></div>
 <div id="dd"></div>
-<div id="more"><button type="button" data-more="memo">📝 내 메모 모아보기</button><button type="button" data-more="maptype" id="mtBtn">🛰 지도 종류: 일반 → 위성</button><button type="button" data-more="fit">🗺 보이는 곳 모두 보기</button><button type="button" data-f="reset">✕ 필터 모두 지우기</button><div class="info" id="info"></div></div>
-<div id="fabs"><button class="fab" id="layerBtn" type="button" aria-label="지도 종류"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/></svg></button></div>
-<button class="fab" id="locBtn" type="button" aria-label="내 위치"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+<div id="more"><button type="button" data-more="memo">내 메모 모아보기</button><button type="button" data-more="maptype" id="mtBtn">지도 종류 바꾸기 (일반 ↔ 위성)</button><button type="button" data-more="fit">보이는 곳 모두 보기</button><button type="button" data-f="reset">필터 모두 지우기</button><div class="info" id="info"></div></div>
+<div id="fabs"><button class="fab" id="layerBtn" type="button" aria-label="지도 종류"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m12 3.2 8.6 4.8-8.6 4.8L3.4 8z" fill="currentColor"/><path d="m3.4 12 8.6 4.8 8.6-4.8M3.4 15.8l8.6 4.8 8.6-4.8"/></svg></button></div>
+<button class="fab" id="locBtn" type="button" aria-label="내 위치"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="6.2"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2.5v3.3M12 18.2v3.3M2.5 12h3.3M18.2 12h3.3"/></svg></button>
 <div id="toast"></div>
-<nav id="bar"><button type="button" data-bar="map" aria-label="지도"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></button><button type="button" data-bar="list" aria-label="목록"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></button><button type="button" data-bar="filter" aria-label="필터"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button><button type="button" data-bar="fav" aria-label="즐겨찾기"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button><button type="button" data-bar="more" aria-label="더보기"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/></svg></button></nav>
+<nav id="bar"><button type="button" data-bar="map" aria-label="지도"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.2v-5.6H9.2V20H5a1 1 0 0 1-1-1z"/></svg></button><button type="button" data-bar="list" aria-label="목록"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" ><rect x="4" y="4.5" width="16" height="15" rx="3.5"/><path d="M8.2 9.5h7.6M8.2 14.5h5"/></svg></button><button type="button" data-bar="filter" aria-label="필터"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 7.5h9.5M17.5 7.5H20M4 16.5h2.5M10.5 16.5H20"/><circle cx="15.5" cy="7.5" r="2.2"/><circle cx="8.5" cy="16.5" r="2.2"/></svg></button><button type="button" data-bar="fav" aria-label="즐겨찾기"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" ><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.2L6 20V5a1 1 0 0 1 1-1z"/></svg></button><button type="button" data-bar="more" aria-label="더보기"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg></button></nav>
 <div id="sheet"><div id="grab"><i></i><span id="gcount"></span></div>
 <div id="tabs"><button class="tab on" data-tab="list" type="button">목록 <span id="tcount"></span></button><button class="tab" data-tab="filter" type="button">필터 <span id="fcount"></span></button><button class="tab" data-tab="fav" type="button">★ <span id="favcount"></span></button><button class="tab" data-tab="memo" type="button">메모 <span id="memocount"></span></button></div>
 <div class="pane on" id="pane-list"><div class="list" id="list"></div></div><div class="pane" id="pane-filter"></div><div class="pane" id="pane-fav"><div class="list" id="favlist"></div></div><div class="pane" id="pane-memo"><div class="list" id="memolist"></div></div></div>
@@ -389,8 +431,8 @@ function pillLabel(){const all=Object.keys(INF),first=(S,n)=>[...S][0]+(S.size>1
  const il=infOn.size<all.length?[...infOn].map(k=>INF[k].name).join(", "):"인플루언서",
   rl=sgOn.size?first([...sgOn].map(g=>g.split(" ").slice(1).join(" ")).reduce((s,x)=>s.add(x),new Set())):sidoOn.size?first(sidoOn):"지역",
   fl=foodOn.size?first(foodOn):"음식종류";return{il,rl,fl,ia:infOn.size<all.length,ra:sgOn.size||sidoOn.size,fa:foodOn.size}}
-function pills(){const L=pillLabel(),P=(k,t,a)=>`<button type="button" class="pill ${a||ddOpen==k?"on":""}" data-pill="${k}">${esc(t)} <span class="car">▾</span></button>`;
- $("pills").innerHTML=P("inf",L.il,L.ia)+P("region",L.rl,L.ra)+P("food",L.fl,L.fa)+`<button type="button" class="pill ${favOnly?"on":""}" data-f="fav">★ 즐겨찾기</button>`+((L.ia||L.ra||L.fa||favOnly)?`<button type="button" class="pill" data-f="reset">초기화 ✕</button>`:"");
+function pills(){const PI={"inf": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\"><circle cx=\"12\" cy=\"12\" r=\"9.5\" fill=\"#3182f6\"/><circle cx=\"8.8\" cy=\"10.4\" r=\"1.3\" fill=\"#fff\"/><circle cx=\"15.2\" cy=\"10.4\" r=\"1.3\" fill=\"#fff\"/><path d=\"M8 14.4q4 3.6 8 0\" stroke=\"#fff\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\"/></svg>", "region": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\"><path d=\"M12 22s7-6.1 7-11.6A7 7 0 0 0 5 10.4C5 15.9 12 22 12 22z\" fill=\"#f76707\"/><circle cx=\"12\" cy=\"10.2\" r=\"2.7\" fill=\"#fff\"/></svg>", "food": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"#f76707\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 3v6.5M10.5 3v6.5M7 9.5a1.8 1.8 0 0 0 3.5 0M8.75 11.5V21M17.5 21V3c-2.2 1.4-3.2 4-3.2 7.2h3.2\"/></svg>", "fav": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\"><path d=\"M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3-5.6-3-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z\" fill=\"#fbc02d\"/></svg>"},L=pillLabel(),P=(k,t,a)=>`<button type="button" class="pill ${a||ddOpen==k?"on":""}" data-pill="${k}"><span class="pi">${PI[k]}</span>${esc(t)}</button>`;
+ $("pills").innerHTML=P("inf",L.il,L.ia)+P("region",L.rl,L.ra)+P("food",L.fl,L.fa)+`<button type="button" class="pill ${favOnly?"on":""}" data-f="fav"><span class="pi">${PI.fav}</span>즐겨찾기</button>`+((L.ia||L.ra||L.fa||favOnly)?`<button type="button" class="pill rst" data-f="reset">초기화</button>`:"");
  $("dd").classList.toggle("open",!!ddOpen);$("dd").innerHTML=ddOpen?SEC[ddOpen]:"";$("info").innerHTML=`전체 ${places.length}곳 · 지금 ${vis().length}곳 표시<br>`+Object.values(INF).map(v=>`<i style="background:${v.c}"></i>${v.name} ${places.filter(p=>INF[p.inf]==v).length}곳`).join("　")+`<br>진한 점=위치 확인됨, 반투명 점=대략 위치`;renderExtra();updBar()}
 function updBar(){const o=shv>0,on=t=>o&&$("pane-"+t).classList.contains("on");document.querySelectorAll("#bar button").forEach(b=>{const k=b.dataset.bar;b.classList.toggle("on",on(k)||(k=="more"&&$("more").classList.contains("open")))});$("qclr").parentNode.classList.toggle("has",!!q)}
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2200)}
@@ -436,7 +478,9 @@ document.addEventListener("click",e=>{
  else if(d.tab)showTab(d.tab);
  else if(d.s){const i=d.s;fav[i]=fav[i]?0:1;sv("fav",fav);refresh()}
  else if(t.classList.contains("item"))pick(+d.i,true)});
-$("q").oninput=e=>{q=e.target.value.trim();list();draw();updBar()};$("qclr").onclick=()=>{$("q").value="";q="";$("q").focus();list();draw();updBar()};
+$("q").oninput=e=>{q=e.target.value.trim();list();draw();updBar()};$("mic").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast("이 브라우저는 음성 검색을 지원하지 않아요");
+ const r=new SR();r.lang="ko-KR";r.interimResults=false;toast("말씀해 주세요…");r.onresult=e=>{const t=e.results[0][0].transcript.trim();$("q").value=t;q=t;list();draw();updBar();toast("“"+t+"” 검색")};r.onerror=()=>toast("음성을 인식하지 못했어요");try{r.start()}catch(e){}};
+$("qclr").onclick=()=>{$("q").value="";q="";$("q").focus();list();draw();updBar()};
 function refine(){ // 주소·장소명으로 카카오 검색해 정확한 좌표로 보정(결과는 브라우저에 캐시)
  const svc=kakao.maps.services,ps=new svc.Places(),gc=new svc.Geocoder();
  const todo=places.filter(p=>!p.exact).sort((a,b)=>(b.geo?1:0)-(a.geo?1:0));let k=0;
@@ -457,7 +501,7 @@ function start(key){
   setTimeout(()=>{map.relayout();refresh(1)},100);window.addEventListener("resize",()=>map&&map.relayout());refresh(1);setTimeout(refine,500);kakao.maps.event.addListener(map,"click",()=>{});});
  document.head.appendChild(s);setTimeout(()=>{if(!map)fail(typeof kakao=="undefined"?"SDK가 로드되지 않았어요":"지도 초기화 실패(도메인 미등록/카카오맵 사용 설정 확인)")},8000)}
 let mtype=0;
-function toggleMapType(){if(!map)return;mtype=!mtype;map.setMapTypeId(mtype?kakao.maps.MapTypeId.HYBRID:kakao.maps.MapTypeId.ROADMAP);$("mtBtn").textContent=mtype?"🗺 지도 종류: 위성 → 일반":"🛰 지도 종류: 일반 → 위성";toast(mtype?"위성 지도":"일반 지도")}
+function toggleMapType(){if(!map)return;mtype=!mtype;map.setMapTypeId(mtype?kakao.maps.MapTypeId.HYBRID:kakao.maps.MapTypeId.ROADMAP);toast(mtype?"위성 지도":"일반 지도")}
 $("layerBtn").onclick=toggleMapType;
 let meOv=null;$("locBtn").onclick=()=>{if(!map)return;if(!navigator.geolocation)return toast("이 기기에서는 위치를 쓸 수 없어요");toast("내 위치를 찾는 중…");
  navigator.geolocation.getCurrentPosition(r=>{const ll=new kakao.maps.LatLng(r.coords.latitude,r.coords.longitude);map.setLevel(4);map.panTo(ll);
@@ -469,7 +513,7 @@ window.onerror=(m)=>{if(!map)fail(String(m))};
 // ===== 모바일 바텀시트 =====
 const mq=window.matchMedia("(max-width:760px)"),sheet=$("sheet"),grab=$("grab");let shv=0;
 function isM(){return mq.matches}
-function snaps(){const H=sheet.offsetHeight;return [0,Math.round(H*.55),H-8]}
+function snaps(){const H=sheet.offsetHeight;return [0,Math.round(H*.45),H-8]}
 function setVis(v,anim){shv=v;sheet.classList.toggle("drag",!anim);sheet.style.transform=isM()?`translateY(${sheet.offsetHeight-v}px)`:"";if(window.updBar)updBar()}
 function snap(){const a=snaps();setVis(a.reduce((p,c)=>Math.abs(c-shv)<Math.abs(p-shv)?c:p),true)}
 let dy=null;
