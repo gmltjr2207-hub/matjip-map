@@ -38,7 +38,12 @@ input[type=search]{width:100%;padding:10px 12px;border:0;border-radius:10px;font
 #err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;background:#f4f6f8;z-index:20;line-height:1.7;font-size:14px}
 #err input{padding:9px 12px;border:1px solid var(--line);border-radius:8px;width:280px;max-width:90%}
 #err button{padding:9px 16px;border:0;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer}
-#sheet{display:contents}#grab{display:none}#listbtn{display:none}
+#sheet{display:flex;flex-direction:column;flex:1;min-height:0}#grab{display:none}#listbtn{display:none}#menuBtn{display:none}
+.srow{display:flex;gap:8px}.srow input{flex:1;min-width:0;width:auto}#active:empty{display:none}
+#tabs{display:flex;border-bottom:1px solid var(--line);flex:none}.tab{flex:1;border:0;background:none;padding:12px;font:600 14px inherit;color:var(--mute);cursor:pointer;border-bottom:2px solid transparent}.tab.on{color:var(--ink);border-color:var(--accent)}
+.pane{display:none;flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}.pane.on{display:block}
+.fsec{padding:12px 14px;border-bottom:1px solid var(--line)}.fsec h4{margin:0 0 8px;font-size:12px;color:var(--mute);font-weight:600}.fsec .sub{margin:10px 0 4px;font-size:12px;color:var(--ink);font-weight:600}
+.chip .n{opacity:.6;margin-left:3px}.chip.x{background:var(--soft)}
 @media(max-width:760px){
 header{display:none}
 body{display:block}
@@ -48,17 +53,16 @@ body{display:block}
 .tools{position:fixed;top:0;left:0;right:0;z-index:30;border:0;padding:10px 12px 0;gap:8px;pointer-events:none;background:linear-gradient(#fff9,#fff0)}
 .tools>*{pointer-events:auto}
 .tools input[type=search]{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);border-radius:12px;padding:13px 14px;font-size:15px}
-.tools .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px;max-height:none}
+.tools .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px;max-height:none}#menuBtn{display:block;flex:none;width:46px;border:0;border-radius:12px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);font-size:20px;cursor:pointer}
 .tools .chips::-webkit-scrollbar{display:none}
 .tools .chip{flex:none;background:#fff;color:var(--ink);box-shadow:0 1px 6px rgba(0,0,0,.18);padding:8px 13px;font-size:13px}
-.tools .chip.on{background:var(--accent);color:#fff}
-#regions{max-height:none}
+.tools .chip.on,.tools .chip.x{background:var(--accent);color:#fff}
 .warn{display:none}
-#sheet{display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:0;height:88dvh;z-index:25;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.18);transition:transform .22s ease;will-change:transform}
+#sheet{display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:0;height:80dvh;z-index:25;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.18);transition:transform .22s ease;will-change:transform}
 #sheet.drag{transition:none}#listbtn{display:flex;gap:6px;position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:26;border:0;border-radius:999px;background:#fff;color:var(--ink);font:600 14px inherit;padding:11px 18px;box-shadow:0 2px 12px rgba(0,0,0,.25);cursor:pointer}#listbtn.hide{display:none}
 #grab{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 10px;touch-action:none;cursor:grab;font-size:13px;font-weight:600}
 #grab i{width:38px;height:4px;border-radius:3px;background:#d1d6db}
-#sheet .list{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+#sheet{flex:none}
 .detail{position:fixed;z-index:40;left:10px;right:10px;top:auto;bottom:76px;width:auto;max-height:46dvh;overflow:auto}
 .legend{display:none}
 .gm-bar,.item{padding-right:12px}
@@ -66,11 +70,11 @@ body{display:block}
 </style></head><body>
 <header><h1>맛집 지도</h1><small id="count"></small><small>카카오지도 · 인플루언서: 연타니(인스타), 성시경(유튜브 먹을텐데)</small></header>
 <div class="wrap">
-<aside class="side"><div class="tools">
-<input type="search" id="q" placeholder="가게·지역 검색">
-<div class="chips" id="cats"></div><div class="chips" id="regions"></div>
-<div class="chips"><button class="chip" id="favOnly">★ 즐겨찾기만</button><button class="chip" id="reset">전국 보기</button></div>
-</div><button id="listbtn" type="button">☰ 목록 <span id="lbcount"></span></button><div id="sheet"><div id="grab"><i></i><span id="gcount"></span></div><div class="list" id="list"></div></div>
+<aside class="side"><div class="tools"><div class="srow"><button id="menuBtn" type="button" aria-label="필터 메뉴">☰</button><input type="search" id="q" placeholder="가게·지역 검색"></div><div class="chips" id="active"></div></div>
+<button id="listbtn" type="button">📋 목록 <span id="lbcount"></span></button>
+<div id="sheet"><div id="grab"><i></i><span id="gcount"></span></div>
+<div id="tabs"><button class="tab on" data-tab="list" type="button">목록 <span id="tcount"></span></button><button class="tab" data-tab="filter" type="button">필터 <span id="fcount"></span></button></div>
+<div class="pane on" id="pane-list"><div class="list" id="list"></div></div><div class="pane" id="pane-filter"></div></div>
 <div class="warn">점 색깔은 인플루언서예요(파랑=연타니, 주황=성시경). 진한 점은 카카오에서 확인한 위치, 반투명 점은 대략 위치예요. 지도를 열면 카카오 검색으로 자동 보정해요.</div></aside>
 <section class="mapbox"><div id="map"></div><div class="legend" id="legend"></div><div class="detail" id="detail"></div>
 <div id="err"><div><b>카카오 JavaScript 키가 필요해요</b><br>카카오 개발자센터 → 내 애플리케이션 → 앱 키의 JavaScript 키를 붙여넣고,<br>플랫폼 → Web에 이 페이지 주소(도메인)를 등록하세요.<br><br><input id="key" placeholder="JavaScript 키"> <button id="keyb">적용</button><div id="errmsg" style="color:#c92a2a;margin-top:10px"></div></div></div></section>
@@ -324,17 +328,34 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const $=id=>document.getElementById(id),ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||d)}catch(e){return JSON.parse(d)}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let fav=ls("fav","{}"),note=ls("note","{}"),fix=ls("kfix","{}");
 const places=P.map(r=>({inf:"y",name:r[0],region:r[1],cat:r[2],lat:r[3],lng:r[4],memo:r[5],post:r[6],date:r[7],addr:"",exact:false,q:""})).concat(S.map(r=>({inf:"s",name:r[0],region:r[1],cat:r[2],lat:r[3],lng:r[4],memo:r[5],post:r[6],addr:r[7],exact:false,q:r[8],geo:!!r[7]})));
-places.forEach((p,i)=>{p.i=i;p.key=p.inf+"|"+p.name;const a=p.inf=="y"&&ADDR[p.name],f=fix[p.key];
+places.forEach((p,i)=>{p.i=i;computeMeta(p);p.key=p.inf+"|"+p.name;const a=p.inf=="y"&&ADDR[p.name],f=fix[p.key];
  if(a){p.addr=a[0];p.lat=a[1];p.lng=a[2];p.tel=a[3];p.exact=true}else if(f){p.lat=f[0];p.lng=f[1];if(f[2])p.addr=f[2];p.exact=true}});
-let infOn=new Set(Object.keys(INF)),reg="전체",favOnly=false,q="",sel=null,map,clusterer,ov={};
-const sido=p=>p.region.split(" ")[0];
-function vis(){return places.filter(p=>infOn.has(p.inf)&&(reg=="전체"||sido(p)==reg)&&(!favOnly||fav[p.i])&&(!q||(p.name+p.region+p.addr).includes(q)))}
+let infOn=new Set(Object.keys(INF)),foodOn=new Set(),sidoOn=new Set(),sgOn=new Set(),favOnly=false,q="",sel=null,map,clusterer,ov={};
+const FOODS=["한식·고기","중식·분식","카페·빵·디저트","양식·기타"];
+function computeMeta(p){const c=p.cat||"";p.food=p.inf=="y"?c:/^(한식|술집|정육)/.test(c)?"한식·고기":/^중식/.test(c)?"중식·분식":/^(카페|디저트)/.test(c)?"카페·빵·디저트":"양식·기타";const t=p.region.replace(/\(.*?\)/g,"").trim().split(/\s+/);p.sido=t[0];p.sg=t[0]+" "+(t[1]||"기타")}
+const sido=p=>p.sido;
+function vis(){const by={};sgOn.forEach(k=>by[k.split(" ")[0]]=1);
+ return places.filter(p=>infOn.has(p.inf)&&(!foodOn.size||foodOn.has(p.food))&&(!sidoOn.size||sidoOn.has(p.sido))&&(!by[p.sido]||sgOn.has(p.sg))&&(!favOnly||fav[p.i])&&(!q||(p.name+p.region+p.addr+p.cat).includes(q)))}
+function cnt(f){return places.filter(f).length}
 function chips(){
- $("cats").innerHTML=`<button class="chip ${infOn.size==Object.keys(INF).length?"on":""}" data-n="*">전체</button>`+Object.entries(INF).map(([k,v])=>`<button class="chip inf ${infOn.has(k)?"on":""}" data-n="${k}" style="${infOn.has(k)?`background:${v.c};color:#fff`:`color:${v.c}`}">● ${v.name} ${places.filter(p=>p.inf==k).length}</button>`).join("");
- const rs=[...new Set(places.map(sido))],n=r=>places.filter(p=>sido(p)==r).length;
- $("regions").innerHTML=["전체",...rs.sort((a,b)=>n(b)-n(a))].map(r=>`<button class="chip ${r==reg?"on":""}" data-r="${r}">${r}${r=="전체"?"":" "+n(r)}</button>`).join("");
+ const all=Object.keys(INF),inf=all.map(k=>`<button class="chip ${infOn.has(k)?"on":""}" data-f="inf:${k}" style="${infOn.has(k)?`background:${INF[k].c};color:#fff`:`color:${INF[k].c}`}">● ${INF[k].name}<span class="n">${cnt(p=>p.inf==k)}</span></button>`).join("");
+ const sidos=[...new Set(places.map(p=>p.sido))].sort((a,b)=>cnt(p=>p.sido==b)-cnt(p=>p.sido==a));
+ const sd=sidos.map(r=>`<button class="chip ${sidoOn.has(r)?"on":""}" data-f="sido:${r}">${r}<span class="n">${cnt(p=>p.sido==r)}</span></button>`).join("");
+ const sub=[...sidoOn].map(r=>{const gs=[...new Set(places.filter(p=>p.sido==r).map(p=>p.sg))].sort((a,b)=>cnt(p=>p.sg==b)-cnt(p=>p.sg==a));
+  return `<div class="sub">${r} 안에서</div><div class="chips">`+gs.map(g=>`<button class="chip ${sgOn.has(g)?"on":""}" data-f="sg:${g}">${g.slice(r.length+1)}<span class="n">${cnt(p=>p.sg==g)}</span></button>`).join("")+`</div>`}).join("");
+ const fd=FOODS.map(f=>`<button class="chip ${foodOn.has(f)?"on":""}" data-f="food:${f}">${f}<span class="n">${cnt(p=>p.food==f)}</span></button>`).join("");
  $("legend").innerHTML=Object.entries(INF).map(([k,v])=>`<span><i style="background:${v.c}"></i>${v.name}</span>`).join("");
+ $("pane-filter").innerHTML=`<div class="fsec"><h4>인플루언서별</h4><div class="chips">${inf}</div></div><div class="fsec"><h4>지역별 (시·도 → 시·군·구)</h4><div class="chips">${sd}</div>${sub}</div><div class="fsec"><h4>음식 종류별</h4><div class="chips">${fd}</div></div><div class="fsec"><h4>기타</h4><div class="chips"><button class="chip ${favOnly?"on":""}" data-f="fav">★ 즐겨찾기만</button><button class="chip" data-f="reset">필터 모두 지우기</button></div></div>`;
+ const act=[];if(infOn.size<all.length)infOn.forEach(k=>act.push(["inf:"+k,INF[k].name]));sidoOn.forEach(r=>act.push(["sido:"+r,r]));sgOn.forEach(g=>act.push(["sg:"+g,g]));foodOn.forEach(f=>act.push(["food:"+f,f]));if(favOnly)act.push(["fav","★ 즐겨찾기"]);
+ $("active").innerHTML=act.map(([k,t])=>`<button class="chip x" data-x="${k}">${esc(t)} ✕</button>`).join("");$("fcount").textContent=act.length?"("+act.length+")":"";
 }
+function setF(type,val,remove){const tg=(S)=>{remove?S.delete(val):(S.has(val)?S.delete(val):S.add(val))};
+ if(type=="inf"){const all=Object.keys(INF);if(remove){infOn.delete(val);if(!infOn.size)infOn=new Set(all)}else if(infOn.size==all.length)infOn=new Set([val]);else{tg(infOn);if(!infOn.size)infOn=new Set(all)}}
+ else if(type=="sido"){tg(sidoOn);if(!sidoOn.has(val))[...sgOn].filter(g=>g.startsWith(val+" ")).forEach(g=>sgOn.delete(g))}
+ else if(type=="sg")tg(sgOn);else if(type=="food")tg(foodOn);else if(type=="fav")favOnly=remove?false:!favOnly;
+ else if(type=="reset"){infOn=new Set(Object.keys(INF));foodOn.clear();sidoOn.clear();sgOn.clear();favOnly=false;q="";$("q").value=""}
+ refresh(1)}
+function showTab(t){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.tab==t));$("pane-list").classList.toggle("on",t=="list");$("pane-filter").classList.toggle("on",t=="filter")}
 function list(){const v=vis();$("count").textContent=v.length+"곳";
  $("list").innerHTML=v.map(p=>`<div class="item ${sel==p.i?"sel":""}" data-i="${p.i}"><span class="dot" style="background:${INF[p.inf].c}"></span><div><b>${esc(p.name)}</b><div class="m">${esc(p.region)}${p.cat?" · "+esc(p.cat):""}</div></div><button class="star ${fav[p.i]?"on":""}" data-s="${p.i}">★</button></div>`).join("")||'<p style="padding:14px;color:#6b7684">조건에 맞는 곳이 없어요.</p>'}
 function detail(){const p=places[sel],d=$("detail");if(!p){d.style.display="none";return}
@@ -352,12 +373,12 @@ function draw(){
 function pick(i,pan){sel=i;const p=places[i];if(pan&&map){map.setLevel(4);map.panTo(new kakao.maps.LatLng(p.lat,p.lng))}draw();list();detail();const e=document.querySelector(`.item[data-i="${i}"]`);if(e)e.scrollIntoView({block:"nearest"})}
 function fit(){if(!map)return;const v=vis();if(!v.length)return;const b=new kakao.maps.LatLngBounds();v.forEach(p=>b.extend(new kakao.maps.LatLng(p.lat,p.lng)));map.setBounds(b,isM()?130:60,60,isM()?120:60,isM()?60:380)}
 function refresh(f){chips();list();draw();if(f)fit()}
-document.addEventListener("click",e=>{const t=e.target;
- if(t.dataset.n){const n=t.dataset.n,all=Object.keys(INF);if(n=="*")infOn=new Set(all);else if(infOn.size==all.length)infOn=new Set([n]);else{infOn.has(n)?infOn.delete(n):infOn.add(n);if(!infOn.size)infOn=new Set(all)}refresh(1)}else if(t.dataset.r){reg=t.dataset.r;refresh(1)}
- else if(t.dataset.s){const i=t.dataset.s;fav[i]=fav[i]?0:1;sv("fav",fav);refresh()}
- else{const it=t.closest(".item");if(it)pick(+it.dataset.i,true)}});
-$("favOnly").onclick=e=>{favOnly=!favOnly;e.target.classList.toggle("on",favOnly);refresh(1)};
-$("reset").onclick=()=>{infOn=new Set(Object.keys(INF));reg="전체";favOnly=false;q="";$("q").value="";$("favOnly").classList.remove("on");refresh(1)};
+document.addEventListener("click",e=>{const t=e.target.closest("[data-f],[data-x],[data-tab],[data-s],.item");if(!t)return;const d=t.dataset;
+ if(d.f){const i=d.f.indexOf(":");i<0?setF(d.f):setF(d.f.slice(0,i),d.f.slice(i+1))}
+ else if(d.x){const i=d.x.indexOf(":");i<0?setF(d.x,"",true):setF(d.x.slice(0,i),d.x.slice(i+1),true)}
+ else if(d.tab)showTab(d.tab);
+ else if(d.s){const i=d.s;fav[i]=fav[i]?0:1;sv("fav",fav);refresh()}
+ else if(t.classList.contains("item"))pick(+d.i,true)});
 $("q").oninput=e=>{q=e.target.value.trim();list();draw()};
 function refine(){ // 주소·장소명으로 카카오 검색해 정확한 좌표로 보정(결과는 브라우저에 캐시)
  const svc=kakao.maps.services,ps=new svc.Places(),gc=new svc.Geocoder();
@@ -392,9 +413,9 @@ let dy=null;
 grab.addEventListener("pointerdown",e=>{dy=[e.clientY,shv,e.clientY];grab.setPointerCapture(e.pointerId)});
 grab.addEventListener("pointermove",e=>{if(!dy)return;const H=sheet.offsetHeight;setVis(Math.max(0,Math.min(H-8,dy[1]+dy[0]-e.clientY)),false);dy[2]=e.clientY});
 grab.addEventListener("pointerup",e=>{if(!dy)return;const moved=Math.abs(dy[0]-dy[2]);dy=null;if(moved<6){setVis(shv>=snaps()[2]-5?snaps()[1]:0,true)}else snap()});
-const _list=list;list=function(){_list();$("gcount").textContent="목록 "+vis().length+"곳 · 닫으려면 누르세요";$("lbcount").textContent=vis().length+"곳"};
+const _list=list;list=function(){_list();$("gcount").textContent="목록 "+vis().length+"곳 · 닫으려면 누르세요";$("lbcount").textContent=vis().length+"곳";$("tcount").textContent=vis().length};
 const _pick=pick;pick=function(i,pan){_pick(i,pan);if(isM())setVis(0,true)};
-mq.addEventListener("change",()=>setVis(0,true));$("listbtn").onclick=()=>setVis(snaps()[1],true);window.addEventListener("resize",()=>{if(isM())setVis(shv,true)});
+mq.addEventListener("change",()=>setVis(0,true));$("listbtn").onclick=()=>{showTab("list");setVis(snaps()[1],true)};$("menuBtn").onclick=()=>{showTab("filter");setVis(shv>0&&$("pane-filter").classList.contains("on")?0:snaps()[1],true)};window.addEventListener("resize",()=>{if(isM())setVis(shv,true)});
 setTimeout(()=>setVis(0,true),0);
 chips();list();
 const kk=(KAKAO_KEY!="YOUR_JAVASCRIPT_KEY"&&KAKAO_KEY)||new URLSearchParams(location.search).get("key")||localStorage.getItem("kkey");
