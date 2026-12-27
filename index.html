@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>연타니 맛집 지도 (카카오지도)</title>
+<title>맛집 지도 (카카오지도)</title>
 <style>
 :root{--ink:#191f28;--mute:#6b7684;--line:#e8ebed;--accent:#3182f6;--soft:#f4f6f8}
 *{box-sizing:border-box}html,body{margin:0;height:100%;height:100dvh;color:var(--ink);font-family:-apple-system,"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
@@ -61,20 +61,21 @@ body{display:block}
 .gm-bar,.item{padding-right:12px}
 }
 </style></head><body>
-<header><h1>연타니 맛집 지도</h1><small id="count"></small><small>카카오지도 · 출처: 인스타그램 @tanizz._.zz</small></header>
+<header><h1>맛집 지도</h1><small id="count"></small><small>카카오지도 · 인플루언서: 연타니(인스타), 성시경(유튜브 먹을텐데)</small></header>
 <div class="wrap">
 <aside class="side"><div class="tools">
 <input type="search" id="q" placeholder="가게·지역 검색">
 <div class="chips" id="cats"></div><div class="chips" id="regions"></div>
 <div class="chips"><button class="chip" id="favOnly">★ 즐겨찾기만</button><button class="chip" id="reset">전국 보기</button></div>
 </div><div id="sheet"><div id="grab"><i></i><span id="gcount"></span></div><div class="list" id="list"></div></div>
-<div class="warn">진한 점은 카카오에서 확인한 정확한 위치, 반투명 점은 대략 위치예요. 지도를 열면 카카오 장소검색으로 대략 위치를 자동 보정해요.</div></aside>
+<div class="warn">점 색깔은 인플루언서예요(파랑=연타니, 주황=성시경). 진한 점은 카카오에서 확인한 위치, 반투명 점은 대략 위치예요. 지도를 열면 카카오 검색으로 자동 보정해요.</div></aside>
 <section class="mapbox"><div id="map"></div><div class="legend" id="legend"></div><div class="detail" id="detail"></div>
 <div id="err"><div><b>카카오 JavaScript 키가 필요해요</b><br>카카오 개발자센터 → 내 애플리케이션 → 앱 키의 JavaScript 키를 붙여넣고,<br>플랫폼 → Web에 이 페이지 주소(도메인)를 등록하세요.<br><br><input id="key" placeholder="JavaScript 키"> <button id="keyb">적용</button><div id="errmsg" style="color:#c92a2a;margin-top:10px"></div></div></div></section>
 </div>
 <script>
 const KAKAO_KEY="41f33924eb2f44dad021cde4d6877314"; // ← 여기에 카카오 JavaScript 키를 넣으세요 (또는 화면에 붙여넣기)
 const CATS={"한식·고기":"#c92a2a","중식·분식":"#e8590c","카페·빵·디저트":"#9c36b5","양식·기타":"#1971c2"};
+const INF={y:{name:"연타니",c:"#3182f6",src:"인스타그램 @tanizz._.zz"},s:{name:"성시경",c:"#f76707",src:"유튜브 성시경 · 먹을텐데"}};
 const P=[
 ["홍방원","서울 도봉","중식·분식",37.6896,127.0447,"잡채밥·간짜장·탕수육. 오픈런 필수, 영업 11:15–13:30, 웨이팅 리스트는 일찍. 주차는 근처 공영.","DfuVEPBGnMH","2026-11-14"],
 ["빕스 동묘역점","서울 종로","양식·기타",37.5726,127.0165,"빕스 50% 행사 때 3시간 대기.","DfyuOTFos4O","2026-11-16"],
@@ -314,33 +315,32 @@ const P=[
 ["돼지발자국","경기 의정부","한식·고기",37.734,127.0448,"","DQhCIHwEi2U","2025-11-01"],
 ["카츠헤세드","경기 양주","한식·고기",37.7804,127.0259,"","DVQtJlwEqR2","2026-02-27"],
 ];
+const S=[["돌마리유황오리", "서울 강남", "한식 > 오리", 37.5172, 127.0473, "논현동 돌마리 유황오리", "lTfnm1qBhdU", "서울 강남구 학동로6길 18", ""], ["우리동네수산시장", "서울 강남", "한식 > 회", 37.5172, 127.0473, "논현동 우리동네 수산시장", "ATPFlMPPkDw", "서울 강남구 언주로113길 10", ""], ["을지로 산수갑산", "서울 중구", "한식 > 순대", 37.5636, 126.9976, "을지로 산수갑산", "uhyzFcLB8lI", "서울 중구 을지로20길 24", ""], ["홍박사생고기 강남점", "서울 강남", "한식 > 육류,고기", 37.5172, 127.0473, "논현동 홍박사 생고기 (채령과 함께)", "LPWSoypmsD4", "서울 강남구 도산대로 176", ""], ["폴스다이너", "서울 용산", "양식", 37.5326, 126.9906, "경리단길 폴스다이너", "0r19H2CGeTg", "서울 용산구 녹사평대로54길 6", ""], ["일호족발", "서울 중랑", "한식 > 족발,보쌈", 37.6063, 127.0926, "면목시장 일호족발", "8X-uk7WO83k", "서울 중랑구 사가정로50길 36", ""], ["신이주신선물오리고기", "서울 서초", "한식 > 오리", 37.4837, 127.0324, "논현역 신의 선물 오리고기", "xc_D1hAraD4", "서울 서초구 신반포로 334", ""], ["대원식당", "서울 용산", "한식 > 해물,생선", 37.5326, 126.9906, "삼각지역 근처 대원식당 (케첩 없는 요리)", "W0tEtSoNGUs", "서울 용산구 한강대로62나길 16-1", ""], ["홍복", "서울 중구", "중식", 37.5636, 126.9976, "회현역 홍복 (신동엽과 함께)", "JT_90k23UMU", "서울 중구 남대문시장길 73-3", ""], ["서울집", "서울 강남", "한식", 37.5172, 127.0473, "역삼역 서울집 (이름이 같은 가게가 있어 추정)", "zOJrMLxtweM", "서울 강남구 언주로93길 22-3", ""], ["만리향", "부산 중", "중식", 37.5636, 126.9976, "부산 중앙역 근처 만리향", "Wj_7fiFawMQ", "부산 중구 충장대로9번길 9-1", ""], ["엄마24시순대", "서울 광진", "한식 > 순대", 37.5385, 127.0823, "자양동 엄마순대 (비슷한 이름 가게로 추정)", "fPsMKDTzqaI", "서울 광진구 뚝섬로 472", ""], ["다람 강동본점", "서울 강동", "한식 > 삼겹살", 37.5301, 127.1238, "둔촌동역 다람 강동본점", "KF_8wNtJ9TM", "서울 강동구 양재대로85길 29", ""], ["연지민물매운탕칼국수", "서울 광진", "한식 > 매운탕", 37.5385, 127.0823, "구의 연지민물매운탕칼국수", "G_DZw6f5bhk", "서울 광진구 자양번영로 56", ""], ["까치네", "서울 용산", "한식", 37.5326, 126.9906, "남영동 까치네 (같은 이름 가게 2곳, 첫 번째로 추정)", "Nyg6h7-xxEA", "서울 용산구 한강대로84길 11-16", ""], ["한신치킨호프", "서울 서초", "치킨", 37.4837, 127.0324, "잠원동 한신치킨호프", "47bO-VRW13Q", "서울 서초구 신반포로23길 30", ""], ["본가진미간장게장", "서울 송파", "한식 > 게,대게", 37.5145, 127.1059, "송파동 본가진미간장게장 (넬 김종완과 함께)", "9NycugQL2xw", "서울 송파구 백제고분로 420", ""], ["수동상회", "서울 송파", "일식", 37.5145, 127.1059, "가락시장 수동상회", "Xhy8JKSIp70", "서울 송파구 양재대로 932", ""], ["삼각정", "서울 용산", "한식 > 육류,고기", 37.5326, 126.9906, "삼각지 삼각정", "BRB34sU9lJM", "서울 용산구 한강대로 149", ""], ["울타리곱창", "서울 중랑", "한식 > 곱창,막창", 37.6063, 127.0926, "중랑역 울타리곱창", "wt6km_pFolU", "서울 중랑구 중랑역로 20", ""], ["별미곱창 잠실점", "서울 송파", "한식 > 곱창,막창", 37.5145, 127.1059, "잠실 별미곱창 (비비와 함께, 지점은 추정)", "TuT0kthdfGE", "서울 송파구 올림픽로10길 20", ""], ["무교동유정낙지 압구정점", "서울 강남", "한식 > 해물,생선", 37.5172, 127.0473, "압구정역 무교동유정낙지", "2WheSTDmpwQ", "서울 강남구 논현로163길 10", ""], ["대포항", "서울 양천", "한식 > 회", 37.5169, 126.8664, "목동역 대포항횟집", "OJl_XAXANH0", "서울 양천구 오목로50길 1", ""], ["철길왕갈비살", "서울 마포", "한식 > 갈비", 37.5663, 126.9019, "홍대 철길왕갈비살", "-HMjbflpVIg", "서울 마포구 와우산로32길 24", ""], ["양남한우정육식당", "서울 영등포", "한식 > 육류,고기", 37.5264, 126.8963, "양평역 양남한우", "OuGZB0CodmQ", "서울 영등포구 선유로24길 8", ""], ["제주돔베고기집", "제주 제주", "한식", 33.4996, 126.5312, "제주 돔베고기집 (이재훈과 함께, 지점은 추정)", "hfPyFBSzqMg", "제주 제주시 월랑로4길 6", ""], ["성수아구찜탕", "서울 성동", "한식 > 아구", 37.5634, 127.0368, "성수동 성수아구찜", "kgvkGuMNJN8", "서울 성동구 왕십리로8길 4", ""], ["향동가", "서울 강남", "한식 > 냉면", 37.5172, 127.0473, "학동역 향동가", "pSz34AEKx58", "서울 강남구 논현로136길 15", ""], ["함흥냉면", "서울 영등포", "한식 > 냉면", 37.5264, 126.8963, "영등포 함흥냉면", "1Aj5KPmsxMU", "서울 영등포구 영등포로42길 6", ""], ["하이콴", "서울 서초", "베트남음식", 37.4837, 127.0324, "논현역 하이콴", "pY1kORvBEYs", "서울 서초구 신반포로 340", ""], ["해봉정육 본점", "서울 강남", "한식 > 육류,고기", 37.5172, 127.0473, "삼성역 해봉 (존 박과 함께)", "llHQEbY28a4", "서울 강남구 테헤란로108길 25", ""], ["옛날감자전", "서울 용산", "술집 > 요리주점", 37.5326, 126.9906, "남영동 옛날감자전", "1TmG1Wwb7_U", "서울 용산구 한강대로84길 11-9", ""], ["전라도시네마", "서울 관악", "한식 > 순대", 37.4784, 126.9516, "신림동 전라도시네마", "qbqquv_8wM0", "서울 관악구 신림로59길 14", ""], ["하남숯불닭갈비", "경기 하남", "한식 > 닭요리", 37.5393, 127.2149, "하남 숯불닭갈비 (케이윌과 함께, 지점은 추정)", "4tcBe6L8uzI", "경기 하남시 미사동로40번길 130", ""], ["막동이회관", "광주 동구", "한식 > 육류,고기", 35.1461, 126.9231, "광주 막동이회관", "sGeuize0CAA", "광주 동구 남문로 614", ""], ["이품", "서울 서대문", "중식", 37.5791, 126.9368, "연희동 이품", "C3E86BioldA", "서울 서대문구 연희로11길 20", ""], ["초원", "서울 용산", "한식 > 육류,고기", 37.5326, 126.9906, "남영동 초원", "3OpdevZyzrs", "서울 용산구 한강대로80길 7", ""], ["가담", "서울 강남", "중식", 37.5172, 127.0473, "신사동 가담", "Pdq4VoNf7tI", "서울 강남구 언주로167길 35", ""], ["진동세꼬시", "서울 용산", "한식 > 회", 37.5326, 126.9906, "후암동 진동세꼬시", "vbgOayi86Dg", "서울 용산구 한강대로104길 80", ""], ["진미순대", "서울 동작", "한식 > 순대", 37.5124, 126.9393, "흑석시장 진미순대", "3LSQH7ULyaE", "서울 동작구 서달로14나길 24-5", ""], ["오소록", "서울 동대문", "한식 > 국수", 37.5744, 127.0396, "답십리역 오소록 (같은 이름 가게 2곳, 답십리 쪽으로 추정)", "kV8BKO9VKdQ", "서울 동대문구 전농로3길 1-2", ""], ["황평집", "서울 중구", "", 37.5663, 126.9915, "을지로 황평집 닭곰탕", "De6AAPkpYzA", "", "을지로 황평집"], ["피자리아 오 대학로 본점", "서울 종로", "", 37.582, 127.003, "피자리아오 대학로 본점", "K7pq2n6ABb0", "", "대학로 피자리아 오"], ["오두리 할머니 셋째딸 숯불", "부산", "", 35.1796, 129.0756, "부산 오두리 할머니 셋째딸 숯불구이", "kX4ZBtthf4g", "", "부산 오두리 숯불"], ["농골집", "부산 해운대", "", 35.1631, 129.1639, "부산 해운대 농골집", "L9DMbzAsRXM", "", "해운대 농골집"], ["단케올레국수", "제주 서귀포", "", 33.2541, 126.56, "제주 서귀포 단케올레국수", "oGlOUzsCa4k", "", "서귀포 단케올레국수"], ["복향원", "서울 중구", "", 37.5612, 126.994, "충무로 복향원", "IOz7sdH57PQ", "", "충무로 복향원"], ["만천리 상회", "서울 강남", "", 37.525, 127.047, "청담동 만천리 상회", "mTOWU4Mtm44", "", "청담동 상회 만천리"], ["광주 홍어 가게", "광주", "", 35.1595, 126.8526, "광주 금호동 홍어 (가게명 확인 필요)", "saEJhTwMPKc", "", "금호동 홍어"], ["몽골리안 소금구이", "서울 마포", "", 37.556, 126.9101, "망원역 몽골리안 소금구이 (화사와 함께)", "RZJDKKl7VrM", "", "망원역 몽골리안 소금구이"], ["약수역 본점", "서울 중구", "", 37.5543, 127.0108, "약수역 본점 (가와사키 타카야와 함께, 가게명 확인 필요)", "dIgVva5TMCs", "", "약수역 본점"], ["부산 황금손 1983", "부산", "", 35.1796, 129.0756, "부산 황금손 1983 (이대호와 함께)", "dBjCfY2fKQc", "", "황금손 1983"], ["미아역 참치", "서울 강북", "", 37.6266, 127.0264, "미아역 참치 (가게명 확인 필요)", "JNvJwJhx5qw", "", "미아역 참치"], ["중랑역 한국식 초밥", "서울 중랑", "", 37.5949, 127.0759, "중랑역 한국식 초밥집 (임지연과 함께, 가게명 확인 필요)", "z9j5-nG8VoU", "", "중랑역 초밥"], ["마누장", "부산", "", 35.1796, 129.0756, "부산 마누장", "zA-F9EtsRJc", "", "부산 마누장"], ["한재골정원", "전남 담양", "", 35.3214, 126.988, "담양 한재골정원 (가게 위치 확인 필요)", "DbkkQTWZDUA", "", "담양 한재골 정원"]];
 const ADDR={"홍방원": ["서울 도봉구 도봉로169나길 47 1층", 37.67753, 127.04388, "02-954-0719"], "나고집": ["경기 포천시 화현면 봉화로 270", 37.87357, 127.2793, "010-2792-1416"], "바보온달네떡볶이": ["경기 의정부시 태평로90번길 6", 37.74043, 127.05198, ""], "찐빵브라더스": ["경기 포천시 내촌면 금강로 2667", 37.80559, 127.25028, "010-5263-2358"], "고황24시": ["서울 동대문구 경희대로1길 8-16", 37.59234, 127.05205, "02-966-5082"], "빨간풍차과자점": ["경기 동두천시 동광로78번길 4", 37.90865, 127.05672, "031-868-3111"], "느티나무칼국수": ["경기 동두천시 지행로 175-5", 37.89235, 127.06696, "031-866-7878"], "덕화원": ["경기 양주시 덕정길 4", 37.84409, 127.06253, "031-858-0103"], "안동회관": ["경북 안동시 태사길 71", 36.56654, 128.73509, "054-857-9555"], "을지육개장": ["경기 동두천시 중앙로33번길 31", 37.88392, 127.05011, "031-866-5648"], "은수식당": ["서울 강북구 한천로 1063", 37.64141, 127.02452, "02-907-1139"], "평화로먹거리집": ["경기 의정부시 평화로562번길 49", 37.74241, 127.04984, "031-821-0741"], "홍두깨": ["경기 포천시 정문동길 24 (홍두깨국시집)", 37.88672, 127.18867, "031-535-7973"], "크로네": ["서울 동대문구 경희대로 17 (크로네과자점)", 37.5931, 127.05248, "02-960-2045"], "비하인드미": ["서울 동대문구 회기로 125", 37.59161, 127.05054, ""], "더타코부스 안국점": ["서울 종로구 북촌로 6-3", 37.57746, 126.98604, "070-8885-0301"], "더타코부스 코엑스점": ["서울 강남구 영동대로 513 지하1층 H123B호", 37.51151, 127.05844, "070-7812-5007"], "앗싸곱창 본점": ["경기 의정부시 가능로 128", 37.74677, 127.04524, "031-845-0817"], "기승전골": ["서울 강남구 봉은사로21길 8 지하1층 (기승전골 강남점)", 37.5073, 127.0312, ""], "사랑이듬뿍담긴수제꽈배기": ["경기 양주시 평화로1475번길 79", 37.82214, 127.0446, "010-7979-1452"], "풍미식당": ["경기 포천시 내촌면 포천로 8-1", 37.78604, 127.22628, "031-532-2966"], "진흥각": ["경기 포천시 내촌면 내촌로 26", 37.78261, 127.22672, ""], "무해정": ["경기 의정부시 가능로135번길 43", 37.74889, 127.04561, "031-841-3697"], "먼데인베이크샵": ["경기 의정부시 시민로160번길 4", 37.73712, 127.05265, "0502-5554-6324"], "둘리곱창": ["경기 의정부시 신흥로 81", 37.72326, 127.04351, "031-872-1145"], "명태대가": ["경기 의정부시 범골로 97", 37.7334, 127.03799, "031-878-1515"], "지해림": ["경기 의정부시 가능로 89-2", 37.74691, 127.04114, ""], "올래곱창": ["경기 의정부시 평화로552번길 29-3", 37.74151, 127.04893, "031-846-2020"], "둔배미은행나무집": ["경기 의정부시 둔배미남길 16-5", 37.72753, 127.0696, "031-847-4084"], "지토리냉면": ["경기 의정부시 의정로22번길 7", 37.73497, 127.03566, "031-872-3800"]};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $=id=>document.getElementById(id),ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||d)}catch(e){return JSON.parse(d)}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let fav=ls("fav","{}"),note=ls("note","{}"),fix=ls("kfix","{}");
-const places=P.map((r,i)=>{const a=ADDR[r[0]];const f=fix[r[0]];
- const p={i,name:r[0],region:r[1],cat:r[2],lat:r[3],lng:r[4],memo:r[5],post:r[6],date:r[7],addr:"",exact:false};
- if(a){p.addr=a[0];p.lat=a[1];p.lng=a[2];p.tel=a[3];p.exact=true}else if(f){p.lat=f[0];p.lng=f[1];p.addr=f[2]||"";p.exact=true}
- return p});
-let cat="전체",reg="전체",favOnly=false,q="",sel=null,map,clusterer,ov={};
+const places=P.map(r=>({inf:"y",name:r[0],region:r[1],cat:r[2],lat:r[3],lng:r[4],memo:r[5],post:r[6],date:r[7],addr:"",exact:false,q:""})).concat(S.map(r=>({inf:"s",name:r[0],region:r[1],cat:r[2],lat:r[3],lng:r[4],memo:r[5],post:r[6],addr:r[7],exact:false,q:r[8],geo:!!r[7]})));
+places.forEach((p,i)=>{p.i=i;p.key=p.inf+"|"+p.name;const a=p.inf=="y"&&ADDR[p.name],f=fix[p.key];
+ if(a){p.addr=a[0];p.lat=a[1];p.lng=a[2];p.tel=a[3];p.exact=true}else if(f){p.lat=f[0];p.lng=f[1];if(f[2])p.addr=f[2];p.exact=true}});
+let infOn=new Set(Object.keys(INF)),reg="전체",favOnly=false,q="",sel=null,map,clusterer,ov={};
 const sido=p=>p.region.split(" ")[0];
-function vis(){return places.filter(p=>(cat=="전체"||p.cat==cat)&&(reg=="전체"||sido(p)==reg)&&(!favOnly||fav[p.i])&&(!q||(p.name+p.region+p.addr).includes(q)))}
+function vis(){return places.filter(p=>infOn.has(p.inf)&&(reg=="전체"||sido(p)==reg)&&(!favOnly||fav[p.i])&&(!q||(p.name+p.region+p.addr).includes(q)))}
 function chips(){
- $("cats").innerHTML=["전체",...Object.keys(CATS)].map(c=>`<button class="chip ${c==cat?"on":""}" data-c="${c}">${c}</button>`).join("");
+ $("cats").innerHTML=`<button class="chip ${infOn.size==Object.keys(INF).length?"on":""}" data-n="*">전체</button>`+Object.entries(INF).map(([k,v])=>`<button class="chip inf ${infOn.has(k)?"on":""}" data-n="${k}" style="${infOn.has(k)?`background:${v.c};color:#fff`:`color:${v.c}`}">● ${v.name} ${places.filter(p=>p.inf==k).length}</button>`).join("");
  const rs=[...new Set(places.map(sido))],n=r=>places.filter(p=>sido(p)==r).length;
  $("regions").innerHTML=["전체",...rs.sort((a,b)=>n(b)-n(a))].map(r=>`<button class="chip ${r==reg?"on":""}" data-r="${r}">${r}${r=="전체"?"":" "+n(r)}</button>`).join("");
- $("legend").innerHTML=Object.entries(CATS).map(([k,v])=>`<span><i style="background:${v}"></i>${k}</span>`).join("");
+ $("legend").innerHTML=Object.entries(INF).map(([k,v])=>`<span><i style="background:${v.c}"></i>${v.name}</span>`).join("");
 }
 function list(){const v=vis();$("count").textContent=v.length+"곳";
- $("list").innerHTML=v.map(p=>`<div class="item ${sel==p.i?"sel":""}" data-i="${p.i}"><span class="dot" style="background:${CATS[p.cat]}"></span><div><b>${esc(p.name)}</b><div class="m">${esc(p.region)} · ${p.cat}</div></div><button class="star ${fav[p.i]?"on":""}" data-s="${p.i}">★</button></div>`).join("")||'<p style="padding:14px;color:#6b7684">조건에 맞는 곳이 없어요.</p>'}
-function kakaoLink(p){return p.exact?`https://map.kakao.com/link/map/${encodeURIComponent(p.name)},${p.lat},${p.lng}`:`https://map.kakao.com/link/search/${encodeURIComponent(p.region.split(" ").slice(-1)[0]+" "+p.name)}`}
+ $("list").innerHTML=v.map(p=>`<div class="item ${sel==p.i?"sel":""}" data-i="${p.i}"><span class="dot" style="background:${INF[p.inf].c}"></span><div><b>${esc(p.name)}</b><div class="m">${esc(p.region)}${p.cat?" · "+esc(p.cat):""}</div></div><button class="star ${fav[p.i]?"on":""}" data-s="${p.i}">★</button></div>`).join("")||'<p style="padding:14px;color:#6b7684">조건에 맞는 곳이 없어요.</p>'}
 function detail(){const p=places[sel],d=$("detail");if(!p){d.style.display="none";return}
- d.style.display="block";d.innerHTML=`<button class="x" id="dx">×</button><h2>${esc(p.name)}</h2><div class="m">${esc(p.region)} · ${p.cat}${p.exact?"":" · 위치 대략"}</div>${p.addr?`<div class="m">${esc(p.addr)}${p.tel?" · "+esc(p.tel):""}</div>`:""}<p>${esc(p.memo)}</p>
- <a target="_blank" href="${kakaoLink(p)}" data-app="${p.i}">카카오맵에서 열기</a><a target="_blank" href="https://www.instagram.com/p/${p.post}/">인스타 게시물</a><br><br><textarea id="nt" placeholder="내 메모">${esc(note[p.i]||"")}</textarea>`;
+ d.style.display="block";d.innerHTML=`<button class="x" id="dx">×</button><h2>${esc(p.name)}</h2><div class="m">${esc(p.region)}${p.cat?" · "+esc(p.cat):""} · <span style="color:${INF[p.inf].c}">${INF[p.inf].name}</span>${p.exact?"":" · 위치 대략"}</div>${p.addr?`<div class="m">${esc(p.addr)}${p.tel?" · "+esc(p.tel):""}</div>`:""}<p>${esc(p.memo)}</p>
+ <a target="_blank" href="${p.inf=="y"?"https://www.instagram.com/p/"+p.post+"/":"https://www.youtube.com/watch?v="+p.post}">${p.inf=="y"?"인스타 게시물":"유튜브 영상"}</a><br><br><textarea id="nt" placeholder="내 메모">${esc(note[p.i]||"")}</textarea>`;
  $("dx").onclick=()=>{sel=null;draw();list();detail()};$("nt").oninput=e=>{note[p.i]=e.target.value;sv("note",note)}}
 function draw(){
  if(!map)return;clusterer.clear();Object.values(ov).forEach(o=>o.setMap(null));ov={};
- const v=vis(),ms=v.map(p=>{const el=document.createElement("div");el.className="pin"+(sel==p.i?" sel":"")+(p.exact?"":" apx");el.style.background=CATS[p.cat];el.title=p.name;
+ const v=vis(),ms=v.map(p=>{const el=document.createElement("div");el.className="pin"+(sel==p.i?" sel":"")+(p.exact?"":" apx");el.style.background=INF[p.inf].c;el.title=p.name;
   el.onclick=()=>pick(p.i,false);
   const o=new kakao.maps.CustomOverlay({position:new kakao.maps.LatLng(p.lat,p.lng),content:el,yAnchor:.5,xAnchor:.5,zIndex:sel==p.i?9:1});ov[p.i]=o;return o});
  // 클러스터러는 Marker 전용이라 줌 수준에 따라 직접 처리: 가까운 점은 지도 레벨이 높을 때만 표시
@@ -350,24 +350,22 @@ function pick(i,pan){sel=i;const p=places[i];if(pan&&map){map.setLevel(4);map.pa
 function fit(){if(!map)return;const v=vis();if(!v.length)return;const b=new kakao.maps.LatLngBounds();v.forEach(p=>b.extend(new kakao.maps.LatLng(p.lat,p.lng)));map.setBounds(b,isM()?130:60,60,isM()?120:60,isM()?60:380)}
 function refresh(f){chips();list();draw();if(f)fit()}
 document.addEventListener("click",e=>{const t=e.target;
- if(t.dataset.app!==undefined&&/iPhone|iPad|Android/i.test(navigator.userAgent)){const p=places[t.dataset.app];e.preventDefault();
-  const web=kakaoLink(p),app=p.exact?`kakaomap://look?p=${p.lat},${p.lng}`:`kakaomap://search?q=${encodeURIComponent(p.region.split(" ").slice(-1)[0]+" "+p.name)}`;
-  const t0=Date.now();location.href=app;setTimeout(()=>{if(!document.hidden&&Date.now()-t0<2500)location.href=web},1200);return}
- if(t.dataset.c){cat=t.dataset.c;refresh(1)}else if(t.dataset.r){reg=t.dataset.r;refresh(1)}
+ if(t.dataset.n){const n=t.dataset.n,all=Object.keys(INF);if(n=="*")infOn=new Set(all);else if(infOn.size==all.length)infOn=new Set([n]);else{infOn.has(n)?infOn.delete(n):infOn.add(n);if(!infOn.size)infOn=new Set(all)}refresh(1)}else if(t.dataset.r){reg=t.dataset.r;refresh(1)}
  else if(t.dataset.s){const i=t.dataset.s;fav[i]=fav[i]?0:1;sv("fav",fav);refresh()}
  else{const it=t.closest(".item");if(it)pick(+it.dataset.i,true)}});
 $("favOnly").onclick=e=>{favOnly=!favOnly;e.target.classList.toggle("on",favOnly);refresh(1)};
-$("reset").onclick=()=>{cat=reg="전체";favOnly=false;q="";$("q").value="";$("favOnly").classList.remove("on");refresh(1)};
+$("reset").onclick=()=>{infOn=new Set(Object.keys(INF));reg="전체";favOnly=false;q="";$("q").value="";$("favOnly").classList.remove("on");refresh(1)};
 $("q").oninput=e=>{q=e.target.value.trim();list();draw()};
-function refine(){ // 대략 위치인 곳을 카카오 장소검색으로 보정(결과는 브라우저에 캐시)
- const ps=new kakao.maps.services.Places(),todo=places.filter(p=>!p.exact);let k=0;
- (function next(){if(k>=todo.length)return;const p=todo[k++];
-  const reg=p.region.replace(/\(.*?\)/g,"").trim();
-  ps.keywordSearch(reg+" "+p.name.replace(/\(.*?\)/g,""),(r,s)=>{
-   if(s==kakao.maps.services.Status.OK&&r[0]){const c=new kakao.maps.LatLng(p.lat,p.lng),d=r[0];
-    const x=+d.y,y=+d.x;if(Math.abs(x-p.lat)<0.6&&Math.abs(y-p.lng)<0.6){p.lat=x;p.lng=y;p.addr=d.road_address_name||d.address_name;p.exact=true;fix[p.name]=[x,y,p.addr];sv("kfix",fix)}}
-   if(k%10==0){draw();if(sel!=null)detail()}setTimeout(next,120)})})();
- setTimeout(()=>{draw()},0)}
+function refine(){ // 주소·장소명으로 카카오 검색해 정확한 좌표로 보정(결과는 브라우저에 캐시)
+ const svc=kakao.maps.services,ps=new svc.Places(),gc=new svc.Geocoder();
+ const todo=places.filter(p=>!p.exact).sort((a,b)=>(b.geo?1:0)-(a.geo?1:0));let k=0;
+ const ok=(p,x,y,addr)=>{if(Math.abs(x-p.lat)<2&&Math.abs(y-p.lng)<2){p.lat=x;p.lng=y;if(addr)p.addr=addr;p.exact=true;fix[p.key]=[x,y,p.addr];sv("kfix",fix);return true}};
+ const done=()=>{if(k%6==0){draw();if(sel!=null)detail()}if(k>=todo.length){draw();return}setTimeout(next,150)};
+ function kw(p){const q=p.q||(p.region.replace(/\(.*?\)/g,"").trim()+" "+p.name.replace(/\(.*?\)/g,""));
+  ps.keywordSearch(q,(r,s)=>{if(s==svc.Status.OK&&r[0])ok(p,+r[0].y,+r[0].x,r[0].road_address_name||r[0].address_name);done()})}
+ function next(){if(k>=todo.length)return;const p=todo[k++];
+  if(p.geo)gc.addressSearch(p.addr,(r,s)=>{if(s==svc.Status.OK&&r[0]&&ok(p,+r[0].y,+r[0].x))done();else kw(p)});else kw(p)}
+ next()}
 function start(key){
  $("err").style.display="none";
  const s=document.createElement("script");s.src="https://dapi.kakao.com/v2/maps/sdk.js?appkey="+encodeURIComponent(key)+"&libraries=services&autoload=false";
