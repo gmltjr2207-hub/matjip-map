@@ -34,6 +34,7 @@ input[type=search]{width:100%;padding:10px 12px;border:0;border-radius:10px;font
 .legend{position:absolute;left:12px;bottom:12px;z-index:5;background:rgba(255,255,255,.95);border-radius:10px;padding:8px 12px;font-size:12px;display:flex;gap:12px;flex-wrap:wrap;box-shadow:0 2px 10px rgba(0,0,0,.08);color:var(--mute)}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
 .warn{font-size:11px;color:var(--mute);padding:8px 14px;border-top:1px solid var(--line);line-height:1.4}
+.pin2{width:28px;height:37px;cursor:pointer;transform-origin:50% 100%;transition:transform .15s}.pin2 svg{display:block;width:100%;height:100%;pointer-events:none}.pin2.sel{transform:scale(1.45);filter:drop-shadow(0 0 3px rgba(255,255,255,.95))}.pin2.apx{opacity:.6}
 .pin{width:16px;height:16px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer}
 .pin.sel{width:22px;height:22px;margin:-3px 0 0 -3px}
 .pin.apx{opacity:.55}
@@ -46,7 +47,7 @@ input[type=search]{width:100%;padding:10px 12px;border:0;border-radius:10px;font
 #tabs{display:flex;border-bottom:1px solid var(--line);flex:none}.tab{flex:1;border:0;background:none;padding:12px 2px;font:600 14px inherit;color:var(--mute);cursor:pointer;border-bottom:2px solid transparent}.tab.on{color:var(--ink);border-color:var(--accent)}
 .pane{display:none;flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}.pane.on{display:block}
 .fsec{padding:12px 14px;border-bottom:1px solid var(--line)}.fsec h4{margin:0 0 8px;font-size:12px;color:var(--mute);font-weight:600}.fsec .sub{margin:10px 0 4px;font-size:12px;color:var(--ink);font-weight:600}
-.chip .n{opacity:.6;margin-left:3px}.chip.x{background:var(--soft)}
+.chip .n{opacity:.6;margin-left:3px}.chip .mp{display:inline-flex;vertical-align:-3px;margin-right:4px}.chip.x{background:var(--soft)}
 @media(max-width:760px){
 header{display:none}
 #active{display:none!important}
@@ -157,6 +158,13 @@ body{display:block}
 const KAKAO_KEY="41f33924eb2f44dad021cde4d6877314"; // ← 여기에 카카오 JavaScript 키를 넣으세요 (또는 화면에 붙여넣기)
 const CATS={"한식·고기":"#c92a2a","중식·분식":"#e8590c","카페·빵·디저트":"#9c36b5","양식·기타":"#1971c2"};
 const INF={y:{name:"연타니",c:"#3182f6",src:"인스타그램 @tanizz._.zz"},s:{name:"성시경",c:"#f76707",src:"유튜브 성시경 · 먹을텐데"}};
+function pinSvg(k,w,h,inv){const c=INF[k].c,head=inv?"#fff":c,inner=inv?c:"#fff",g=inv?"#fff":c;
+ const shape=k=="y"?'<path d="M16 38.5S3.2 24.6 3.2 15.6a12.8 12.8 0 0 1 25.6 0C28.8 24.6 16 38.5 16 38.5z"'
+  :'<path d="M16 38.5 9.6 29.6H8.2A5.2 5.2 0 0 1 3 24.4V8.2A5.2 5.2 0 0 1 8.2 3h15.6A5.2 5.2 0 0 1 29 8.2v16.2a5.2 5.2 0 0 1-5.2 5.2h-1.4z"';
+ const glyph=k=="y"?`<g fill="none" stroke="${g}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12.4 9.2v4.1M15 9.2v4.1M12.4 13.3a1.3 1.3 0 0 0 2.6 0M13.7 14.6v5.2M19.6 19.8V9.2c-1.6 1-2.3 2.8-2.3 5.1h2.3"/></g>`
+  :`<text x="16" y="19.6" text-anchor="middle" font-size="11" font-weight="800" font-family="-apple-system,Apple SD Gothic Neo,Noto Sans KR,sans-serif" fill="${g}">성</text>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 42" width="${w}" height="${h}"><ellipse cx="16" cy="40.2" rx="5.5" ry="1.6" fill="rgba(0,0,0,.28)"/>${shape} fill="${head}" stroke="${inv?c:"#fff"}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="16" cy="15.6" r="8.6" fill="${inner}"/>${glyph}</svg>`}
+const PINS={};for(const k of Object.keys(INF))PINS[k]=pinSvg(k,28,37);
 const P=[
 ["홍방원","서울 도봉","중식·분식",37.6896,127.0447,"잡채밥·간짜장·탕수육. 오픈런 필수, 영업 11:15–13:30, 웨이팅 리스트는 일찍. 주차는 근처 공영.","DfuVEPBGnMH","2026-11-14"],
 ["빕스 동묘역점","서울 종로","양식·기타",37.5726,127.0165,"빕스 50% 행사 때 3시간 대기.","DfyuOTFos4O","2026-11-16"],
@@ -412,13 +420,13 @@ function vis(){const by={};sgOn.forEach(k=>by[k.split(" ")[0]]=1);
  return places.filter(p=>infOn.has(p.inf)&&(!foodOn.size||foodOn.has(p.food))&&(!sidoOn.size||sidoOn.has(p.sido))&&(!by[p.sido]||sgOn.has(p.sg))&&(!favOnly||fav[p.i])&&(!q||(p.name+p.region+p.addr+p.cat).includes(q)))}
 function cnt(f){return places.filter(f).length}
 function chips(){
- const all=Object.keys(INF),inf=all.map(k=>`<button class="chip ${infOn.has(k)?"on":""}" data-f="inf:${k}" style="${infOn.has(k)?`background:${INF[k].c};color:#fff`:`color:${INF[k].c}`}">● ${INF[k].name}<span class="n">${cnt(p=>p.inf==k)}</span></button>`).join("");
+ const all=Object.keys(INF),inf=all.map(k=>`<button class="chip ${infOn.has(k)?"on":""}" data-f="inf:${k}" style="${infOn.has(k)?`background:${INF[k].c};color:#fff`:`color:${INF[k].c}`}"><span class="mp">${pinSvg(k,13,17,infOn.has(k))}</span>${INF[k].name}<span class="n">${cnt(p=>p.inf==k)}</span></button>`).join("");
  const sidos=[...new Set(places.map(p=>p.sido))].sort((a,b)=>cnt(p=>p.sido==b)-cnt(p=>p.sido==a));
  const sd=sidos.map(r=>`<button class="chip ${sidoOn.has(r)?"on":""}" data-f="sido:${r}">${r}<span class="n">${cnt(p=>p.sido==r)}</span></button>`).join("");
  const sub=[...sidoOn].map(r=>{const gs=[...new Set(places.filter(p=>p.sido==r).map(p=>p.sg))].sort((a,b)=>cnt(p=>p.sg==b)-cnt(p=>p.sg==a));
   return `<div class="sub">${r} 안에서</div><div class="chips">`+gs.map(g=>`<button class="chip ${sgOn.has(g)?"on":""}" data-f="sg:${g}">${g.slice(r.length+1)}<span class="n">${cnt(p=>p.sg==g)}</span></button>`).join("")+`</div>`}).join("");
  const fd=FOODS.map(f=>`<button class="chip ${foodOn.has(f)?"on":""}" data-f="food:${f}">${f}<span class="n">${cnt(p=>p.food==f)}</span></button>`).join("");
- $("legend").innerHTML=Object.entries(INF).map(([k,v])=>`<span><i style="background:${v.c}"></i>${v.name}</span>`).join("");
+ $("legend").innerHTML=Object.entries(INF).map(([k,v])=>`<span style="display:flex;align-items:center;gap:5px">${pinSvg(k,15,20)}${v.name}</span>`).join("");
  SEC={inf:`<div class="chips">${inf}</div>`,region:`<div class="chips">${sd}</div>${sub}`,food:`<div class="chips">${fd}</div>`};
  $("pane-filter").innerHTML=`<div class="fsec"><h4>인플루언서별</h4>${SEC.inf}</div><div class="fsec"><h4>지역별 (시·도 → 시·군·구)</h4>${SEC.region}</div><div class="fsec"><h4>음식 종류별</h4>${SEC.food}</div><div class="fsec"><h4>기타</h4><div class="chips"><button class="chip ${favOnly?"on":""}" data-f="fav">★ 즐겨찾기만</button><button class="chip" data-f="reset">필터 모두 지우기</button></div></div>`;
  const act=[];if(infOn.size<all.length)infOn.forEach(k=>act.push(["inf:"+k,INF[k].name]));sidoOn.forEach(r=>act.push(["sido:"+r,r]));sgOn.forEach(g=>act.push(["sg:"+g,g]));foodOn.forEach(f=>act.push(["food:"+f,f]));if(favOnly)act.push(["fav","★ 즐겨찾기"]);
@@ -436,7 +444,7 @@ function pillLabel(){const all=Object.keys(INF),first=(S,n)=>[...S][0]+(S.size>1
   fl=foodOn.size?first(foodOn):"음식종류";return{il,rl,fl,ia:infOn.size<all.length,ra:sgOn.size||sidoOn.size,fa:foodOn.size}}
 function pills(){const PI={"inf": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\"><circle cx=\"12\" cy=\"12\" r=\"9.5\" fill=\"#3182f6\"/><circle cx=\"8.8\" cy=\"10.4\" r=\"1.3\" fill=\"#fff\"/><circle cx=\"15.2\" cy=\"10.4\" r=\"1.3\" fill=\"#fff\"/><path d=\"M8 14.4q4 3.6 8 0\" stroke=\"#fff\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\"/></svg>", "region": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\"><path d=\"M12 22s7-6.1 7-11.6A7 7 0 0 0 5 10.4C5 15.9 12 22 12 22z\" fill=\"#f76707\"/><circle cx=\"12\" cy=\"10.2\" r=\"2.7\" fill=\"#fff\"/></svg>", "food": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"#f76707\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 3v6.5M10.5 3v6.5M7 9.5a1.8 1.8 0 0 0 3.5 0M8.75 11.5V21M17.5 21V3c-2.2 1.4-3.2 4-3.2 7.2h3.2\"/></svg>", "fav": "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\"><path d=\"M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3-5.6-3-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z\" fill=\"#fbc02d\"/></svg>"},L=pillLabel(),P=(k,t,a)=>`<button type="button" class="pill ${a||ddOpen==k?"on":""}" data-pill="${k}"><span class="pi">${PI[k]}</span>${esc(t)}</button>`;
  $("pills").innerHTML=P("inf",L.il,L.ia)+P("region",L.rl,L.ra)+P("food",L.fl,L.fa)+`<button type="button" class="pill ${favOnly?"on":""}" data-f="fav"><span class="pi">${PI.fav}</span>즐겨찾기</button>`+((L.ia||L.ra||L.fa||favOnly)?`<button type="button" class="pill rst" data-f="reset">초기화</button>`:"");
- $("dd").classList.toggle("open",!!ddOpen);$("dd").innerHTML=ddOpen?SEC[ddOpen]:"";$("info").innerHTML=`전체 ${places.length}곳 · 지금 ${vis().length}곳 표시<br>`+Object.values(INF).map(v=>`<i style="background:${v.c}"></i>${v.name} ${places.filter(p=>INF[p.inf]==v).length}곳`).join("　")+`<br>진한 점=위치 확인됨, 반투명 점=대략 위치<br>버전 12/27 21:00`;renderExtra();updBar()}
+ $("dd").classList.toggle("open",!!ddOpen);$("dd").innerHTML=ddOpen?SEC[ddOpen]:"";$("info").innerHTML=`전체 ${places.length}곳 · 지금 ${vis().length}곳 표시<br>`+Object.entries(INF).map(([k,v])=>`<span style="display:inline-flex;vertical-align:-4px;margin-right:4px">${pinSvg(k,14,18)}</span>${v.name} ${places.filter(p=>p.inf==k).length}곳`).join("　")+`<br>진한 핀=위치 확인됨, 반투명 핀=대략 위치<br>버전 12/27 21:00`;renderExtra();updBar()}
 function updBar(){const o=shv>0,on=t=>o&&$("pane-"+t).classList.contains("on");document.querySelectorAll("#bar button").forEach(b=>{const k=b.dataset.bar;b.classList.toggle("on",on(k)||(k=="more"&&$("more").classList.contains("open")))});$("qclr").parentNode.classList.toggle("has",!!q)}
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2200)}
 function setF(type,val,remove){const tg=(S)=>{remove?S.delete(val):(S.has(val)?S.delete(val):S.add(val))};
@@ -454,9 +462,9 @@ function detail(){const p=places[sel],d=$("detail");if(!p){d.style.display="none
  $("dx").onclick=()=>{sel=null;draw();list();detail()};$("nt").oninput=e=>{note[p.i]=e.target.value;sv("note",note);renderExtra()}}
 function draw(){
  if(!map)return;clusterer.clear();Object.values(ov).forEach(o=>o.setMap(null));ov={};
- const v=vis(),ms=v.map(p=>{const el=document.createElement("div");el.className="pin"+(sel==p.i?" sel":"")+(p.exact?"":" apx");el.style.background=INF[p.inf].c;el.title=p.name;
+ const v=vis(),ms=v.map(p=>{const el=document.createElement("div");el.className="pin2"+(sel==p.i?" sel":"")+(p.exact?"":" apx");el.innerHTML=PINS[p.inf];el.title=p.name;
   el.onclick=()=>pick(p.i,false);
-  const o=new kakao.maps.CustomOverlay({position:new kakao.maps.LatLng(p.lat,p.lng),content:el,yAnchor:.5,xAnchor:.5,zIndex:sel==p.i?9:1});ov[p.i]=o;return o});
+  const o=new kakao.maps.CustomOverlay({position:new kakao.maps.LatLng(p.lat,p.lng),content:el,yAnchor:1,xAnchor:.5,zIndex:sel==p.i?9:1});ov[p.i]=o;return o});
  // 클러스터러는 Marker 전용이라 줌 수준에 따라 직접 처리: 가까운 점은 지도 레벨이 높을 때만 표시
  ms.forEach(o=>o.setMap(map));
 }
