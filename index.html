@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>맛집 지도 (카카오지도)</title>
+<title>희석 맛집지도</title>
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png"><link rel="manifest" href="manifest.webmanifest">
-<meta http-equiv="Cache-Control" content="no-cache"><meta name="theme-color" content="#1b64da"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="맛집지도"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta http-equiv="Cache-Control" content="no-cache"><meta name="theme-color" content="#1b64da"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="희석 맛집지도"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{--ink:#191f28;--mute:#6b7684;--line:#e8ebed;--accent:#3182f6;--soft:#f4f6f8}
 *{box-sizing:border-box}html,body{margin:0;height:100%;height:100dvh;color:var(--ink);font-family:-apple-system,"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
@@ -134,7 +134,7 @@ body{display:block}
 .gm-bar,.item{padding-right:12px}
 }
 </style></head><body>
-<header><h1>맛집 지도</h1><small id="count"></small><small>카카오지도 · 인플루언서: 연타니(인스타), 성시경(유튜브 먹을텐데)</small></header>
+<header><h1>희석 맛집지도</h1><small id="count"></small><small>카카오지도 · 인플루언서: 연타니(인스타), 성시경(유튜브 먹을텐데)</small></header>
 <div class="wrap">
 <aside class="side"><div class="tools"><div class="srow"><div class="sbox"><span class="si"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" ><circle cx="10.5" cy="10.5" r="6.3"/><path d="m15.2 15.2 4.6 4.6"/></svg></span><input type="search" id="q" placeholder="가게·지역 검색"><button id="mic" type="button" aria-label="음성 검색"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.8 11.2a6.2 6.2 0 0 0 12.4 0M12 17.5V21"/></svg></button><button id="qclr" type="button" aria-label="지우기">✕</button></div><button id="fbtn" type="button" data-bar="filter" aria-label="필터"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 7.5h9.5M17.5 7.5H20M4 16.5h2.5M10.5 16.5H20"/><circle cx="15.5" cy="7.5" r="2.2"/><circle cx="8.5" cy="16.5" r="2.2"/></svg></button></div><div id="pills"></div><div class="chips" id="active"></div></div>
 <div id="dd"></div>
