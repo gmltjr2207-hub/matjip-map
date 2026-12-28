@@ -485,13 +485,16 @@ function detail(){const p=places[sel],d=$("detail");if(!p){d.style.display="none
 function draw(){
  if(!map)return;clusterer.clear();Object.values(ov).forEach(o=>o.setMap(null));ov={};
 const v=vis(),G=[],off={};
- v.forEach(p=>{if(!p.exact)return;let g=G.find(g=>Math.abs(g[0].lat-p.lat)<.00015&&Math.abs(g[0].lng-p.lng)<.00015);if(g)g.push(p);else G.push([p])});
+ const na=p=>(p.addr||"").replace(/\(.*?\)/g,"").replace(/특별시|광역시|특별자치도|특별자치시/g,"").replace(/\s+/g,""),A={};
+ v.forEach(p=>{const a=na(p);if(p.exact&&a&&!A[a])A[a]=[p.lat,p.lng]});
+ const pos=p=>{const a=na(p);return a&&A[a]?A[a]:[p.lat,p.lng]},PS={};
+ v.forEach(p=>{PS[p.i]=pos(p);const a=na(p);if(!p.exact&&!(a&&A[a]))return;const q=PS[p.i];let g=G.find(g=>Math.abs(PS[g[0].i][0]-q[0])<.00015&&Math.abs(PS[g[0].i][1]-q[1])<.00015);if(g)g.push(p);else G.push([p])});
  const GI={};G.forEach(g=>{if(g.length>1)g.forEach(p=>GI[p.i]=g)});
  G.forEach(g=>{const n=g.length;if(n==2)g.forEach((p,k)=>off[p.i]=[(k?1:-1)*28,0]);else if(n>2){const R=Math.max(50,52/(2*Math.sin(Math.PI/n)));g.forEach((p,k)=>{const a=-Math.PI/2+2*Math.PI*k/n;off[p.i]=[Math.round(R*Math.cos(a)),Math.round(R*Math.sin(a))-Math.round(R)]})}});
  const ms=v.map(p=>{const el=document.createElement("div");el.className="pin2"+(sel==p.i?" sel":"")+(p.exact?"":" apx");el.innerHTML=p.inf=="j"&&mk(p)[0]?pinSvg("j",28,37,false,mk(p)[0]):PINS[p.inf];el.title=p.name;if(off[p.i]){el.style.marginLeft=off[p.i][0]+"px";el.style.marginTop=off[p.i][1]+"px"}
   if(GI[p.i]){const b=document.createElement("span");b.className="bdg";b.textContent=GI[p.i].length;el.appendChild(b)}
   el.onclick=()=>GI[p.i]?showGrp(GI[p.i]):pick(p.i,false);
-  const o=new kakao.maps.CustomOverlay({position:new kakao.maps.LatLng(p.lat,p.lng),content:el,yAnchor:1,xAnchor:.5,zIndex:sel==p.i?9:1});ov[p.i]=o;return o});
+  const o=new kakao.maps.CustomOverlay({position:new kakao.maps.LatLng(PS[p.i][0],PS[p.i][1]),content:el,yAnchor:1,xAnchor:.5,zIndex:sel==p.i?9:1});ov[p.i]=o;return o});
  // 클러스터러는 Marker 전용이라 줌 수준에 따라 직접 처리: 가까운 점은 지도 레벨이 높을 때만 표시
  ms.forEach(o=>o.setMap(map));
 }
