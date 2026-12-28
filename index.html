@@ -481,8 +481,8 @@ function draw(){
  if(!map)return;clusterer.clear();Object.values(ov).forEach(o=>o.setMap(null));ov={};
 const v=vis(),G=[],off={};
  v.forEach(p=>{if(!p.exact)return;let g=G.find(g=>Math.abs(g[0].lat-p.lat)<.00015&&Math.abs(g[0].lng-p.lng)<.00015);if(g)g.push(p);else G.push([p])});
- G.forEach(g=>{if(g.length>1)g.forEach((p,k)=>off[p.i]=(k-(g.length-1)/2)*24)});
- const ms=v.map(p=>{const el=document.createElement("div");el.className="pin2"+(sel==p.i?" sel":"")+(p.exact?"":" apx");el.innerHTML=p.inf=="j"&&mk(p)[0]?pinSvg("j",28,37,false,mk(p)[0]):PINS[p.inf];el.title=p.name;if(off[p.i])el.style.marginLeft=off[p.i]+"px";
+ G.forEach(g=>{const n=g.length;if(n==2)g.forEach((p,k)=>off[p.i]=[(k?1:-1)*28,0]);else if(n>2){const R=Math.max(50,52/(2*Math.sin(Math.PI/n)));g.forEach((p,k)=>{const a=-Math.PI/2+2*Math.PI*k/n;off[p.i]=[Math.round(R*Math.cos(a)),Math.round(R*Math.sin(a))-Math.round(R)]})}});
+ const ms=v.map(p=>{const el=document.createElement("div");el.className="pin2"+(sel==p.i?" sel":"")+(p.exact?"":" apx");el.innerHTML=p.inf=="j"&&mk(p)[0]?pinSvg("j",28,37,false,mk(p)[0]):PINS[p.inf];el.title=p.name;if(off[p.i]){el.style.marginLeft=off[p.i][0]+"px";el.style.marginTop=off[p.i][1]+"px"}
   el.onclick=()=>pick(p.i,false);
   const o=new kakao.maps.CustomOverlay({position:new kakao.maps.LatLng(p.lat,p.lng),content:el,yAnchor:1,xAnchor:.5,zIndex:sel==p.i?9:1});ov[p.i]=o;return o});
  // 클러스터러는 Marker 전용이라 줌 수준에 따라 직접 처리: 가까운 점은 지도 레벨이 높을 때만 표시
