@@ -36,6 +36,11 @@ input[type=search]{width:100%;padding:10px 12px;border:0;border-radius:10px;font
 .legend{position:absolute;left:12px;bottom:12px;z-index:5;background:rgba(255,255,255,.95);border-radius:10px;padding:8px 12px;font-size:12px;display:flex;gap:12px;flex-wrap:wrap;box-shadow:0 2px 10px rgba(0,0,0,.08);color:var(--mute)}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
 .warn{font-size:11px;color:var(--mute);padding:8px 14px;border-top:1px solid var(--line);line-height:1.4}
+#grp{position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.22);padding:14px 14px calc(14px + env(safe-area-inset-bottom));max-height:60vh;overflow:auto;display:none}
+#grp h3{margin:0 0 10px;font-size:15px}#grp .gx{position:absolute;top:8px;right:12px;border:0;background:none;font-size:26px;color:#6b7684}
+#grp .gr{display:flex;align-items:center;gap:10px;width:100%;border:0;background:#f2f4f6;border-radius:14px;padding:14px;margin-bottom:8px;text-align:left;font:inherit;color:#191f28}
+#grp .gr b{display:block;font-size:16px}#grp .dot{margin-top:0;width:12px;height:12px}#grp .gr small{color:#6b7684;font-size:12.5px}
+.pin2{position:relative}.bdg{position:absolute;top:-4px;right:-6px;min-width:16px;height:16px;border-radius:8px;background:#f04452;color:#fff;font:700 10px/16px sans-serif;text-align:center;padding:0 3px;box-shadow:0 0 0 1.5px #fff;pointer-events:none}
 .pin2{width:28px;height:37px;cursor:pointer;transform-origin:50% 100%;transition:transform .15s}.pin2 svg{display:block;width:100%;height:100%;pointer-events:none}.pin2.sel{transform:scale(1.45);filter:drop-shadow(0 0 3px rgba(255,255,255,.95))}.pin2.apx{opacity:.6}
 .pin{width:16px;height:16px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer}
 .pin.sel{width:22px;height:22px;margin:-3px 0 0 -3px}
@@ -481,13 +486,17 @@ function draw(){
  if(!map)return;clusterer.clear();Object.values(ov).forEach(o=>o.setMap(null));ov={};
 const v=vis(),G=[],off={};
  v.forEach(p=>{if(!p.exact)return;let g=G.find(g=>Math.abs(g[0].lat-p.lat)<.00015&&Math.abs(g[0].lng-p.lng)<.00015);if(g)g.push(p);else G.push([p])});
+ const GI={};G.forEach(g=>{if(g.length>1)g.forEach(p=>GI[p.i]=g)});
  G.forEach(g=>{const n=g.length;if(n==2)g.forEach((p,k)=>off[p.i]=[(k?1:-1)*28,0]);else if(n>2){const R=Math.max(50,52/(2*Math.sin(Math.PI/n)));g.forEach((p,k)=>{const a=-Math.PI/2+2*Math.PI*k/n;off[p.i]=[Math.round(R*Math.cos(a)),Math.round(R*Math.sin(a))-Math.round(R)]})}});
  const ms=v.map(p=>{const el=document.createElement("div");el.className="pin2"+(sel==p.i?" sel":"")+(p.exact?"":" apx");el.innerHTML=p.inf=="j"&&mk(p)[0]?pinSvg("j",28,37,false,mk(p)[0]):PINS[p.inf];el.title=p.name;if(off[p.i]){el.style.marginLeft=off[p.i][0]+"px";el.style.marginTop=off[p.i][1]+"px"}
-  el.onclick=()=>pick(p.i,false);
+  if(GI[p.i]){const b=document.createElement("span");b.className="bdg";b.textContent=GI[p.i].length;el.appendChild(b)}
+  el.onclick=()=>GI[p.i]?showGrp(GI[p.i]):pick(p.i,false);
   const o=new kakao.maps.CustomOverlay({position:new kakao.maps.LatLng(p.lat,p.lng),content:el,yAnchor:1,xAnchor:.5,zIndex:sel==p.i?9:1});ov[p.i]=o;return o});
  // 클러스터러는 Marker 전용이라 줌 수준에 따라 직접 처리: 가까운 점은 지도 레벨이 높을 때만 표시
  ms.forEach(o=>o.setMap(map));
 }
+function showGrp(g){let e=$("grp");if(!e){e=document.createElement("div");e.id="grp";document.body.appendChild(e);e.addEventListener("click",ev=>{const x=ev.target.closest("[data-gi],.gx");if(!x)return;e.style.display="none";if(x.dataset.gi!=null)pick(+x.dataset.gi,false)})}
+ e.innerHTML=`<button class="gx">×</button><h3>이 자리에 ${g.length}곳이 있어요</h3>`+g.map(p=>`<button class="gr" data-gi="${p.i}"><span class="dot" style="background:${INF[p.inf].c}"></span><span><b>${esc(p.name)}</b><small>${p.cat?esc(p.cat)+" · ":""}${p.inf=="j"?"지인 추천"+((p.who||[]).length?" · "+esc(p.who.join(", ")):""):esc(INF[p.inf].name)}</small></span></button>`).join("");e.style.display="block"}
 function pick(i,pan){sel=i;const p=places[i];if(pan&&map){map.setLevel(4);map.panTo(new kakao.maps.LatLng(p.lat,p.lng))}draw();list();detail();const e=document.querySelector(`.item[data-i="${i}"]`);if(e)e.scrollIntoView({block:"nearest"})}
 function anyFilter(){return infOn.size<Object.keys(INF).length||foodOn.size||whoOn.size||sidoOn.size||sgOn.size||favOnly||q}
 function homeView(){map.setLevel(8);map.setCenter(new kakao.maps.LatLng(37.56,127.0))}
