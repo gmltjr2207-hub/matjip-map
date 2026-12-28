@@ -114,7 +114,7 @@ header{display:none}
 #more button{padding:12px 14px;font-size:14px}
 #dd{top:calc(106px + env(safe-area-inset-top));left:16px;right:16px;max-height:44dvh}
 .detail{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 61px)}
-#sheet{height:74dvh}#sheet .pane{padding-bottom:84px}
+#sheet{height:calc(100dvh - 112px - env(safe-area-inset-top))}#sheet .pane{padding-bottom:84px;overscroll-behavior:contain}
 
 body{display:block}
 .wrap{display:block;position:fixed;inset:0}
@@ -535,7 +535,7 @@ grab.addEventListener("pointerdown",e=>{dy=[e.clientY,shv,e.clientY];grab.setPoi
 grab.addEventListener("pointermove",e=>{if(!dy)return;const H=sheet.offsetHeight;setVis(Math.max(0,Math.min(H-8,dy[1]+dy[0]-e.clientY)),false);dy[2]=e.clientY});
 grab.addEventListener("pointerup",e=>{if(!dy)return;const moved=Math.abs(dy[0]-dy[2]);dy=null;if(moved<6){setVis(shv>=snaps()[2]-5?snaps()[1]:0,true)}else snap()});
 const _list=list;list=function(){_list();renderExtra();$("gcount").textContent="목록 "+vis().length+"곳 · 닫으려면 누르세요";$("tcount").textContent=vis().length};
-const _pick=pick;pick=function(i,pan){_pick(i,pan);if(isM())setVis(0,true)};
+const _pick=pick;pick=function(i,pan){_pick(i,pan);if(isM())setVis(shv>0?snaps()[1]:0,true)};
 mq.addEventListener("change",()=>setVis(0,true));let _sh=0;window.addEventListener("resize",()=>{if(!isM())return;const full=shv>=_sh-5&&shv>0;_sh=sheet.offsetHeight-8;setVis(full?_sh:Math.min(shv,_sh),true)});
 setTimeout(()=>{_sh=sheet.offsetHeight-8;setVis(0,true)},0);
 chips();list();
