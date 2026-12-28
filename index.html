@@ -479,8 +479,8 @@ document.addEventListener("click",e=>{
  if($("more").classList.contains("open")&&!e.target.closest("#more,[data-bar=more]")){$("more").classList.remove("open");updBar()}
  const t=e.target.closest("[data-f],[data-x],[data-tab],[data-s],[data-pill],[data-bar],[data-more],.item");if(!t)return;const d=t.dataset;
  if(d.pill){ddOpen=ddOpen==d.pill?null:d.pill;setVis(0,true);pills();return}
- if(d.more){$("more").classList.remove("open");if(d.more=="fit")fit(true);else if(d.more=="memo"){showTab("memo");setVis(snaps()[1],true)}else if(d.more=="maptype")toggleMapType();updBar();return}
- if(d.bar){const b=d.bar,half=snaps()[1],lp=$("pane-list").classList.contains("on"),fp=$("pane-filter").classList.contains("on");ddOpen=null;
+ if(d.more){$("more").classList.remove("open");if(d.more=="fit")fit(true);else if(d.more=="memo"){showTab("memo");setVis(snaps()[2],true)}else if(d.more=="maptype")toggleMapType();updBar();return}
+ if(d.bar){const b=d.bar,half=snaps()[2],lp=$("pane-list").classList.contains("on"),fp=$("pane-filter").classList.contains("on");ddOpen=null;
   if(b=="map"){setVis(0,true);$("more").classList.remove("open");sel=null;draw();list();detail();map&&map.relayout();fit()}
   else if(b=="list"){showTab("list");setVis(shv>0&&lp?0:half,true)}
   else if(b=="filter"){showTab("filter");setVis(shv>0&&fp?0:half,true)}
@@ -536,8 +536,8 @@ grab.addEventListener("pointermove",e=>{if(!dy)return;const H=sheet.offsetHeight
 grab.addEventListener("pointerup",e=>{if(!dy)return;const moved=Math.abs(dy[0]-dy[2]);dy=null;if(moved<6){setVis(shv>=snaps()[2]-5?snaps()[1]:0,true)}else snap()});
 const _list=list;list=function(){_list();renderExtra();$("gcount").textContent="목록 "+vis().length+"곳 · 닫으려면 누르세요";$("tcount").textContent=vis().length};
 const _pick=pick;pick=function(i,pan){_pick(i,pan);if(isM())setVis(0,true)};
-mq.addEventListener("change",()=>setVis(0,true));window.addEventListener("resize",()=>{if(isM())setVis(shv,true)});
-setTimeout(()=>setVis(0,true),0);
+mq.addEventListener("change",()=>setVis(0,true));let _sh=0;window.addEventListener("resize",()=>{if(!isM())return;const full=shv>=_sh-5&&shv>0;_sh=sheet.offsetHeight-8;setVis(full?_sh:Math.min(shv,_sh),true)});
+setTimeout(()=>{_sh=sheet.offsetHeight-8;setVis(0,true)},0);
 chips();list();
 const kk=(KAKAO_KEY!="YOUR_JAVASCRIPT_KEY"&&KAKAO_KEY)||new URLSearchParams(location.search).get("key")||localStorage.getItem("kkey");
 if(kk)start(kk);else $("err").style.display="flex";
